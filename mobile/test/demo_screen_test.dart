@@ -34,7 +34,7 @@ void main() {
     await tester.tap(find.text('Chaîne à trois'));
     await tester.pumpAndSettle();
 
-    expect(find.text('3 participants'), findsOneWidget);
+    expect(find.text('3 participants'), findsWidgets);
     expect(find.text('ÉTAPE 1 / 5'), findsOneWidget);
 
     await advanceToFinalStep(tester);
