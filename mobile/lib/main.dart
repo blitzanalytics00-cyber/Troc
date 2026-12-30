@@ -1100,6 +1100,7 @@ class _HomeScreenState extends State<HomeScreen> {
       await widget.api.rejectExchange(exchangeId);
       if (!mounted) return;
       setState(() => _exchanges = widget.api.myExchanges());
+      if (_soundEnabled) TrocSound.play(TrocSoundCue.error);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Proposition refusée. Les annonces sont libérées.')));
     } on TrocApiException catch (e) {
       final message = e.message == 'EXCHANGE_NOT_REJECTABLE'
@@ -1129,6 +1130,7 @@ class _HomeScreenState extends State<HomeScreen> {
       await _refresh();
       if (!mounted) return;
       final allReady = result['allReady'] == true || result['state'] == 'IN_PROGRESS';
+      if (_soundEnabled) TrocSound.play(TrocSoundCue.accept);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(allReady ? 'Tous les participants sont prêts. Les remises peuvent commencer ensemble.' : 'Votre confirmation est enregistrée. Attendez que tous les participants aient confirmé leur présence avant toute remise.')));
     } on TrocApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Confirmation impossible : ${e.message}')));
@@ -1141,7 +1143,10 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       await widget.api.handOverExchangeListing(exchangeId, listingId);
       await _refresh();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Remise déclarée. Le destinataire doit maintenant confirmer la réception.')));
+      if (mounted) {
+        if (_soundEnabled) TrocSound.play(TrocSoundCue.tap);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Remise déclarée. Le destinataire doit maintenant confirmer la réception.')));
+      }
     } on TrocApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Déclaration impossible : ${e.message}')));
     } catch (_) {
@@ -1153,7 +1158,10 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       await widget.api.confirmExchangeListingReceipt(exchangeId, listingId, received: received, reason: reason);
       await _refresh();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(received ? 'Réception confirmée.' : 'Contestation enregistrée. L’échange est gelé pour examen.')));
+      if (mounted) {
+        if (_soundEnabled) TrocSound.play(received ? TrocSoundCue.accept : TrocSoundCue.error);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(received ? 'Réception confirmée.' : 'Contestation enregistrée. L’échange est gelé pour examen.')));
+      }
     } on TrocApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Action impossible : ${e.message}')));
     } catch (_) {
@@ -1167,6 +1175,7 @@ class _HomeScreenState extends State<HomeScreen> {
       await _refresh();
       if (!mounted) return;
       final completed = result['state'] == 'COMPLETED';
+      if (_soundEnabled) TrocSound.play(completed ? TrocSoundCue.complete : TrocSoundCue.accept);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(completed ? 'Tous les participants ont confirmé. Échange terminé.' : 'Votre confirmation est enregistrée. Attendez celles des autres participants.')));
     } on TrocApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Confirmation impossible : ${e.message}')));
@@ -1191,6 +1200,7 @@ class _HomeScreenState extends State<HomeScreen> {
       await widget.api.consentToExchange(exchangeId);
       if (!mounted) return;
       setState(() => _exchanges = widget.api.myExchanges());
+      if (_soundEnabled) TrocSound.play(TrocSoundCue.accept);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Votre accord est enregistré. L’échange sera accepté lorsque tous les participants auront consenti.')));
     } on TrocApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Impossible de confirmer : ${e.message}')));
@@ -1584,7 +1594,14 @@ class _HomeScreenState extends State<HomeScreen> {
               if (enabled) TrocSound.play(TrocSoundCue.accept);
             },
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Fermer'))],
+          actions: [
+            TextButton.icon(
+              onPressed: _soundEnabled ? () => TrocSound.play(TrocSoundCue.notification) : null,
+              icon: const Icon(Icons.volume_up_outlined, size: 17),
+              label: const Text('Écouter un aperçu'),
+            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Fermer')),
+          ],
         ),
       ),
     );
