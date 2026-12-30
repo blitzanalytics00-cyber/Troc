@@ -21,7 +21,7 @@ abstract final class TrocSound {
       }
       await _player.play(
         BytesSource(_waveform(cue), mimeType: 'audio/wav'),
-        volume: cue == TrocSoundCue.tap ? .16 : .22,
+        volume: cue == TrocSoundCue.tap ? .58 : .76,
       );
     } catch (_) {
       // Audio is an enhancement: never block navigation or an exchange action.
