@@ -468,7 +468,14 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
               if (enabled) TrocSound.play(TrocSoundCue.accept);
             },
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Fermer'))],
+          actions: [
+            TextButton.icon(
+              onPressed: _soundEnabled ? () => TrocSound.play(TrocSoundCue.notification) : null,
+              icon: const Icon(Icons.volume_up_outlined, size: 17),
+              label: const Text('Écouter un aperçu'),
+            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Fermer')),
+          ],
         ),
       ),
     );
