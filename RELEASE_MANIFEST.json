@@ -604,8 +604,8 @@
     },
     {
       "path": "mobile/test/demo_screen_test.dart",
-      "size": 2303,
-      "sha256": "f3031c7dd1f3ddd513cac09af7865328916be275f9d4c05d0ea146815aec5e9d"
+      "size": 2301,
+      "sha256": "fbac1a01b7270282c3a0ab76ff20cb2a35084b031cbf58cf20142e76de8609b2"
     },
     {
       "path": "package.json",
