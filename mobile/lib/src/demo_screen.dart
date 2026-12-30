@@ -55,10 +55,10 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           title: Row(children: [
-            Container(
-              width: 31, height: 31,
-              decoration: BoxDecoration(color: _teal, borderRadius: BorderRadius.circular(10)),
-              child: const TrocMark(color: Colors.white, size: 19),
+            const SizedBox(
+              width: 31,
+              height: 31,
+              child: TrocMark(size: 29),
             ),
             const SizedBox(width: 9),
             const Text('TROC', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.4, color: _ink)),
