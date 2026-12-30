@@ -133,8 +133,19 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
     const Text('Les bonnes choses\ntrouvent une nouvelle vie.', style: TextStyle(fontSize: 27, height: 1.08, color: _ink, fontWeight: FontWeight.w900)),
     const SizedBox(height: 12),
     Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: _teal, borderRadius: BorderRadius.circular(21)),
+      padding: const EdgeInsets.fromLTRB(20, 21, 20, 20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF315E4F), Color(0xFF183C32)],
+        ),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: Colors.white.withValues(alpha: .13)),
+        boxShadow: const [
+          BoxShadow(color: Color(0x24352A24), blurRadius: 24, offset: Offset(0, 12)),
+        ],
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('LA COMMUNAUTÉ TROC', style: TextStyle(color: TrocPalette.stone, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
         const SizedBox(height: 9),
@@ -170,7 +181,12 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
     ].map((p) => Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(color: TrocPalette.paper, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
+      decoration: BoxDecoration(
+        color: TrocPalette.paper,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: _line),
+        boxShadow: const [BoxShadow(color: Color(0x0C352A24), blurRadius: 12, offset: Offset(0, 4))],
+      ),
       child: Row(children: [
         CircleAvatar(radius: 21, backgroundColor: _teal, child: Text(p.$1, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900))),
         const SizedBox(width: 10),
@@ -206,7 +222,12 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
 
   Widget _demoMetric(String value, String label) => Expanded(child: Container(
     padding: const EdgeInsets.symmetric(vertical: 12),
-    decoration: BoxDecoration(color: TrocPalette.paper, borderRadius: BorderRadius.circular(13), border: Border.all(color: _line)),
+    decoration: BoxDecoration(
+      color: TrocPalette.paper,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: _line),
+      boxShadow: const [BoxShadow(color: Color(0x0D352A24), blurRadius: 14, offset: Offset(0, 5))],
+    ),
     child: Column(children: [
       Text(value, style: const TextStyle(color: _teal, fontSize: 18, fontWeight: FontWeight.w900)),
       Text(label, style: const TextStyle(color: _muted, fontSize: 9)),
