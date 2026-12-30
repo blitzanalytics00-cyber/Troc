@@ -13,7 +13,14 @@
         android:strokeWidth="8.1"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M18,41 C30,3 78,3 90,41 M90,67 C78,105 30,105 18,67" />
+        android:pathData="M18,41 C30,3 78,3 90,41" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#B9654B"
+        android:strokeWidth="8.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M90,67 C78,105 30,105 18,67" />
     <path android:fillColor="#FFFDFA" android:pathData="M27,41 A9,9 0,1 1 9,41 A9,9 0,1 1 27,41 Z" />
-    <path android:fillColor="#FFFDFA" android:pathData="M99,67 A9,9 0,1 1 81,67 A9,9 0,1 1 99,67 Z" />
+    <path android:fillColor="#B9654B" android:pathData="M99,67 A9,9 0,1 1 81,67 A9,9 0,1 1 99,67 Z" />
 </vector>
