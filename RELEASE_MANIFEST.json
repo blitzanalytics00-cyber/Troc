@@ -608,6 +608,11 @@
       "sha256": "fbac1a01b7270282c3a0ab76ff20cb2a35084b031cbf58cf20142e76de8609b2"
     },
     {
+      "path": "mobile/test/sound_setting_test.dart",
+      "size": 964,
+      "sha256": "2311ce0c1b173fe5adaf8ef64b2d00d0a0f0bd05f7a6fd4b6186cc7e289c4a01"
+    },
+    {
       "path": "package.json",
       "size": 12271,
       "sha256": "a05597914c9638cf2b9d06198ca514379f2081c2491e8daf38862227de835709"
