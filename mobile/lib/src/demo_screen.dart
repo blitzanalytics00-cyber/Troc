@@ -22,7 +22,7 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
   static const _listings = [
     ('Vélo urbain', 'Sport & mobilité', 'Casablanca', 'Cherche un ordinateur', Icons.directions_bike, Color(0xFFE7EBDD), Color(0xFF536D55), 'https://images.unsplash.com/photo-1601840713997-8e58ae8ceca3?auto=format&fit=crop&w=480&q=82'),
     ('Machine à café', 'Maison', 'Rabat', 'Cherche un meuble compact', Icons.coffee, Color(0xFFF2E2D2), Color(0xFF9B6046), 'https://images.unsplash.com/photo-1772442363880-17ad476bdfee?auto=format&fit=crop&w=480&q=82'),
-    ('Cours de guitare', 'Services', 'Casablanca', 'Cherche aide photo', Icons.music_note, Color(0xFFE4E8ED), Color(0xFF536579), 'https://images.unsplash.com/photo-1659384014880-18af9a1aaaeb?auto=format&fit=crop&w=480&q=82'),
+    ('Cours de guitare', 'Services', 'Casablanca', 'Cherche aide photo', Icons.music_note, Color(0xFFE9DFD0), Color(0xFF244B3F), 'https://images.unsplash.com/photo-1659384014880-18af9a1aaaeb?auto=format&fit=crop&w=480&q=82'),
     ('Caftan marocain brodé', 'Mode & tradition', 'Fès', 'Cherche un prêt ou un échange', Icons.checkroom, Color(0xFFF0E5E2), Color(0xFF8B4D45), 'https://images.pexels.com/photos/33846700/pexels-photo-33846700.jpeg?cs=srgb&dl=pexels-abdelilah-hibat-allah-1652683667-33846700.jpg&fm=jpg'),
   ];
 
@@ -269,7 +269,7 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
         _demoChainRow('LE', 'Leïla', 'Appareil photo', 'reçoit un vélo', _teal),
         _demoChainRow('SA', 'Samira', 'Vélo urbain', 'reçoit un ordinateur', _coral),
         _demoChainRow('YA', 'Yassine', 'Ordinateur', 'reçoit une guitare', _gold),
-        _demoChainRow('ME', 'Mehdi', 'Guitare', 'reçoit un appareil photo', TrocPalette.cobalt),
+        _demoChainRow('ME', 'Mehdi', 'Guitare', 'reçoit un appareil photo', TrocPalette.clay),
         const SizedBox(height: 8),
         const Text('Quatre personnes. Quatre besoins satisfaits. Aucun paiement entre membres.', style: TextStyle(color: _ink, fontSize: 10, height: 1.4, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
