@@ -43,7 +43,7 @@ Mots-clés : urbain, tactile, éditorial, solaire, contemporain, humain, précis
 - surcharge de cartes, capsules et icônes sans hiérarchie.
 
 ## 4. Palette de marque — règle actuelle prioritaire
-La palette à appliquer sur l'application est strictement construite autour de deux couleurs de marque : **vert profond #244B3F** et **terre cuite #B9654B**. Les neutres chauds restent les surfaces et la typographie : craie #F5F1E8, papier #FFFDFA, pierre #D8CFC1, sable #E9DFD0 et encre brune #352A24. Le gris minéral #70736A est réservé au texte secondaire.
+La palette à appliquer sur l'application est strictement construite autour de deux couleurs de marque : **vert profond #244B3F** et **terre cuite #B9654B**. Les neutres chauds restent les surfaces et la typographie : craie #F5F1E8, papier #FFFDFA, pierre #D8CFC1, sable #E9DFD0 et encre brune #352A24. Le gris minéral assombri #66645D est réservé au texte secondaire pour conserver un contraste lisible sur craie et papier.
 
 Aucune teinte bleue/cobalt/bleu pétrole ne doit apparaître dans les composants de marque, la navigation, les liens ou les accents de l'interface. Les états système (erreur, avertissement, succès) peuvent garder une sémantique accessible, mais doivent être intégrés avec retenue et ne pas introduire une troisième couleur de marque. Ne jamais transmettre un état par la couleur seule. Les contrastes texte/fond doivent être vérifiés, notamment pour les textes en terre cuite : utiliser l'oxyde ou l'encre brune pour les petits textes si nécessaire.
 
