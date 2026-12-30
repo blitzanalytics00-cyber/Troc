@@ -484,13 +484,13 @@
     },
     {
       "path": "mobile/android/app/src/main/res/drawable/troc_launcher_icon.xml",
-      "size": 1188,
-      "sha256": "84f87d7b72198a80f6384632a987c59f228cd8cc93a226d43de5f42d68d43439"
+      "size": 1350,
+      "sha256": "2ab8068ab8c192086b4bd53201ada49d66109ee0ea98bcfd865ad296c611dfea"
     },
     {
       "path": "mobile/android/app/src/main/res/drawable/troc_mark_splash.xml",
-      "size": 978,
-      "sha256": "84cc919dc11d91904c7b76b102d432bb4c477836486311d6a0e971328dfe25a4"
+      "size": 1144,
+      "sha256": "6bfc47a0ed4db4da923234892257366fc3f301ea5b8f5d105151dd7bb65ecbbd"
     },
     {
       "path": "mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
