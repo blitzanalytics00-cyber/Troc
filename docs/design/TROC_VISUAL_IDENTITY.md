@@ -14,7 +14,7 @@ Exclusions non négociables : aucun zellige, aucune mosquée, aucun monument, au
 | Surface | Papier ivoire | #FFFDFA |
 | Surface secondaire | Pierre | #D8CFC1 |
 | Texte principal | Encre végétale | #202720 |
-| Texte secondaire | Gris minéral | #70736A |
+| Texte secondaire | Gris minéral assombri | #66645D |
 | Couleur de marque principale | Vert profond | #244B3F |
 | Accent humain | Argile | #B9654B |
 | Accent secondaire | Oxyde profond | #934B3B |
