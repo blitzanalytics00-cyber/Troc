@@ -10,7 +10,7 @@ abstract final class TrocPalette {
   static const line = Color(0xFFE6DED2);
 
   // Human, readable typography and surfaces.
-  static const ink = Color(0xFF202720);
+  static const ink = Color(0xFF352A24);
   static const muted = Color(0xFF70736A);
 
   // Brand accents: deep green, fired clay and restrained blue.
@@ -41,7 +41,7 @@ abstract final class TrocTheme {
       onSurfaceVariant: TrocPalette.muted,
       outline: TrocPalette.stone,
       outlineVariant: TrocPalette.line,
-      shadow: Color(0x1A202720),
+      shadow: Color(0x1A352A24),
       scrim: Color(0x66000000),
       inverseSurface: TrocPalette.ink,
       onInverseSurface: TrocPalette.paper,
@@ -70,19 +70,56 @@ abstract final class TrocTheme {
       cardTheme: CardThemeData(
         color: TrocPalette.paper,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
+        elevation: 1,
+        shadowColor: const Color(0x14352A24),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: TrocPalette.line),
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: Color(0xFFEAE2D8)),
         ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: TrocPalette.line,
+        thickness: 1,
+        space: 1,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: TrocPalette.paper,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        titleTextStyle: const TextStyle(
+          color: TrocPalette.ink,
+          fontSize: 21,
+          fontWeight: FontWeight.w800,
+        ),
+        contentTextStyle: const TextStyle(
+          color: TrocPalette.muted,
+          fontSize: 14,
+          height: 1.5,
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: TrocPalette.paper,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: TrocPalette.paper,
+        showDragHandle: true,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: TrocPalette.ink,
+        contentTextStyle: const TextStyle(color: TrocPalette.paper, fontSize: 13),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: TrocPalette.paper,
         surfaceTintColor: Colors.transparent,
         indicatorColor: TrocPalette.forestSoft,
         elevation: 0,
-        height: 70,
+        height: 76,
         labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
           color: states.contains(WidgetState.selected)
               ? TrocPalette.forest
@@ -122,7 +159,7 @@ abstract final class TrocTheme {
           minimumSize: const Size.fromHeight(50),
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w700,
