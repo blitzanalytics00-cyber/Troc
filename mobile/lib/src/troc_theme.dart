@@ -10,7 +10,7 @@ abstract final class TrocPalette {
   static const line = Color(0xFFE6DED2);
 
   // Human, readable typography and surfaces.
-  static const ink = Color(0xFF202720);
+  static const ink = Color(0xFF352A24);
   static const muted = Color(0xFF70736A);
 
   // Brand accents: deep green, fired clay and restrained blue.
@@ -41,7 +41,7 @@ abstract final class TrocTheme {
       onSurfaceVariant: TrocPalette.muted,
       outline: TrocPalette.stone,
       outlineVariant: TrocPalette.line,
-      shadow: Color(0x1A202720),
+      shadow: Color(0x1A352A24),
       scrim: Color(0x66000000),
       inverseSurface: TrocPalette.ink,
       onInverseSurface: TrocPalette.paper,
