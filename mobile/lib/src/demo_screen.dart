@@ -16,7 +16,7 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
   static const _muted = TrocPalette.muted;
   static const _paper = TrocPalette.chalk;
   static const _teal = TrocPalette.forest;
-  static const _coral = TrocPalette.clay;
+  static const _coral = TrocPalette.oxide;
   static const _gold = TrocPalette.sage;
   static const _line = TrocPalette.line;
   static const _listings = [
@@ -644,7 +644,7 @@ class _ListingTile extends StatelessWidget {
           const SizedBox(height: 4),
           Row(children: [const Icon(Icons.location_on_outlined, size: 11, color: TrocPalette.muted), const SizedBox(width: 2), Text(city, style: const TextStyle(color: TrocPalette.muted, fontSize: 9))]),
           const SizedBox(height: 6),
-          Text(wanted, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: TrocPalette.clay, fontSize: 10, fontWeight: FontWeight.w700)),
+          Text(wanted, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: TrocPalette.oxide, fontSize: 10, fontWeight: FontWeight.w700)),
         ])),
         const Icon(Icons.chevron_right_rounded, color: TrocPalette.muted, size: 20),
       ]),
@@ -734,7 +734,7 @@ class _SwapOption extends StatelessWidget {
           const SizedBox(height: 5),
           Text(people, style: const TextStyle(color: TrocPalette.muted, fontSize: 9, fontWeight: FontWeight.w700)),
           const SizedBox(height: 7),
-          const Text('Parcourir les étapes', style: TextStyle(color: TrocPalette.clay, fontSize: 10, fontWeight: FontWeight.w800)),
+          const Text('Parcourir les étapes', style: TextStyle(color: TrocPalette.oxide, fontSize: 10, fontWeight: FontWeight.w800)),
         ])),
         const Icon(Icons.arrow_forward_ios_rounded, color: TrocPalette.muted, size: 14),
       ]),
