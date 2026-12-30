@@ -420,14 +420,17 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
             Container(padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: _paper, borderRadius: BorderRadius.circular(11)), child: const Text('Démonstration hors ligne : aucun bien n’est réservé et aucune opération réelle n’est déclenchée.', style: TextStyle(color: _muted, fontSize: 10, height: 1.4))),
             const SizedBox(height: 16),
             Row(children: [
-              if (step > 0) Expanded(child: OutlinedButton(onPressed: () => setDialogState(() => step--), child: const Text('Retour'))),
+              if (step > 0) Expanded(child: OutlinedButton(onPressed: () {
+                  setDialogState(() => step--);
+                  if (_soundEnabled) TrocSound.play(TrocSoundCue.tap);
+                }, child: const Text('Retour'))),
               if (step > 0) const SizedBox(width: 8),
               Expanded(flex: 2, child: FilledButton(
                 onPressed: () {
                   if (step < steps.length - 1) {
                     setDialogState(() => step++);
                     if (_soundEnabled) {
-                      TrocSound.play(step == 2 ? TrocSoundCue.accept : TrocSoundCue.tap);
+                      TrocSound.play(step == 1 ? TrocSoundCue.accept : TrocSoundCue.tap);
                     }
                   } else {
                     if (_soundEnabled) TrocSound.play(TrocSoundCue.complete);
