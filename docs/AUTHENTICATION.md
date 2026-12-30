@@ -29,7 +29,7 @@ Le serveur expose deux routes pour deux types de clients :
 - **Mobile / client natif :** `POST /api/v1/auth/token`. Le corps JSON de succès contient `token`, `expiresAt` et `user`. Le client doit conserver le jeton de façon sécurisée sur l'appareil et l'envoyer comme `Authorization: Bearer <token>`.
 
 Dans les deux cas, `auth-service.js` :
-1. vérifie le mot de passe et que le compte est `ACTIVE ;
+1. vérifie le mot de passe et que le compte est `ACTIVE` ;
 2. génère 32 octets aléatoires encodés en base64url ;
 3. calcule le SHA-256 du jeton ;
 4. enregistre uniquement ce condensat, l'utilisateur et l'expiration dans `user_sessions` ;
@@ -45,7 +45,7 @@ Le service :
 - rejette un jeton absent ou mal formé ;
 - calcule son SHA-256 ;
 - demande au dépôt une session dont le condensat correspond, qui n'est pas révoquée et dont l'expiration est future ;
-- vérifie aussi que le compte est toujours `ACTIVE ;
+- vérifie aussi que le compte est toujours `ACTIVE` ;
 - retourne l'identité publique et le rôle issu du compte.
 
 L'identité de l'acteur des opérations métier provient donc de la session vérifiée, et non d'un `userId` ou `actorId` librement fourni par le client.
