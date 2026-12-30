@@ -426,9 +426,11 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
                 onPressed: () {
                   if (step < steps.length - 1) {
                     setDialogState(() => step++);
-                    TrocSound.play(step == 2 ? TrocSoundCue.accept : TrocSoundCue.tap);
+                    if (_soundEnabled) {
+                      TrocSound.play(step == 2 ? TrocSoundCue.accept : TrocSoundCue.tap);
+                    }
                   } else {
-                    TrocSound.play(TrocSoundCue.complete);
+                    if (_soundEnabled) TrocSound.play(TrocSoundCue.complete);
                     Navigator.pop(dialogContext);
                     _showInfo('Parcours terminé', 'Vous avez parcouru les cinq étapes du SWAP. Dans la version connectée, chaque accord et chaque confirmation seront enregistrés individuellement.');
                   }
