@@ -574,8 +574,8 @@
     },
     {
       "path": "mobile/lib/src/troc_mark.dart",
-      "size": 2102,
-      "sha256": "9905debf6072c6108cb0b57432959957fd4e092e33ef9e66246395ff5a85631a"
+      "size": 2719,
+      "sha256": "74d5425117e8707e782d1456a27f025467564cc6b2b2f8aae1948fd51f1c2198"
     },
     {
       "path": "mobile/lib/src/troc_sound.dart",
