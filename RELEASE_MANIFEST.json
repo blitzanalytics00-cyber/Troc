@@ -580,7 +580,7 @@
     {
       "path": "mobile/lib/src/demo_screen.dart",
       "size": 47211,
-      "sha256": "6c074c15fcf33e6d54da50d7ec2db77aad3d82bcfb1a51e85198153c8575f6c1"
+      "sha256": "dfee459b3a7074ee0d2877e7db3daccbd7dc9272f220c31de3e35c9ffc794df2"
     },
     {
       "path": "mobile/lib/src/troc_mark.dart",
@@ -609,8 +609,8 @@
     },
     {
       "path": "mobile/test/app_smoke_test.dart",
-      "size": 9625,
-      "sha256": "dbde26470dc2703d4969cdad42e4ac8efde3f9966751c4f2185be065dcfdd6fb"
+      "size": 9613,
+      "sha256": "1586ef7b570eb4e41c40c45844c5f1906d9343a5ea362d3d7c1b4c83dadfe097"
     },
     {
       "path": "mobile/test/demo_screen_test.dart",
