@@ -8,7 +8,7 @@ CREATE TABLE saved_listing_searches (
   city text CHECK (city IS NULL OR char_length(trim(city)) BETWEEN 1 AND 100),
   category text CHECK (category IS NULL OR char_length(trim(category)) BETWEEN 1 AND 100),
   listing_type text CHECK (listing_type IS NULL OR listing_type IN ('GOODS','SERVICE')),
-  listing_mode text,
+  listing_mode text CHECK (listing_mode IS NULL OR listing_mode IN ('EXCHANGE','DONATION','LOAN_FOR_SERVICE','LOAN_FREE')),
   is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
