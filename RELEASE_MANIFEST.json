@@ -234,8 +234,8 @@
     },
     {
       "path": "database/migrations/041_saved_listing_searches.sql",
-      "size": 3169,
-      "sha256": "232f3538c7f8ba8e31462680be416839f9dd2e1305eef17e165edc0fcabd4d04"
+      "size": 3267,
+      "sha256": "f075bfe1579a355137a6329a25d2a043a5d4b866bef5733c9b19a88c3d73158c"
     },
     {
       "path": "database/operations/postgres-runtime-role.sql",
@@ -829,8 +829,8 @@
     },
     {
       "path": "src/repositories/memory-repository.js",
-      "size": 30077,
-      "sha256": "7589cb3ef7eb24a729ef3c3da1e57cb4655503cdacd029439c07ec42b1cd46bd"
+      "size": 30609,
+      "sha256": "9241d3ba452498d8f8b36bc4656e5a46b8c2e1f9c9b76d3f5e9663c8ddc2177d"
     },
     {
       "path": "src/repositories/postgres-auth-repository.js",
