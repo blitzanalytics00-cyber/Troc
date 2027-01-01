@@ -160,6 +160,12 @@ void main() {
       );
       expect(find.text(value), findsOneWidget);
     }
+    Future<void> backToSearchAndFilters() async {
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, 1200));
+      await tester.pumpAndSettle();
+    }
 
     await tester.tap(search);
     await tester.enterText(search, 'velo');
@@ -168,7 +174,7 @@ void main() {
     await showText('Vélo urbain');
     expect(find.text('Machine à café'), findsNothing);
 
-    await tester.ensureVisible(search);
+    await backToSearchAndFilters();
     await tester.tap(search);
     await tester.enterText(search, 'annonce inexistante');
     await tester.pumpAndSettle();
@@ -180,7 +186,7 @@ void main() {
     await tester.enterText(search, '');
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Objets'));
+    await backToSearchAndFilters();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Objets'));
     await tester.pumpAndSettle();
     await showText('2 résultat(s)');
@@ -188,21 +194,21 @@ void main() {
     await showText('Machine à café');
     expect(find.text('Caftan marocain brodé'), findsNothing);
 
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Mode'));
+    await backToSearchAndFilters();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Mode'));
     await tester.pumpAndSettle();
     await showText('1 résultat(s)');
     await showText('Caftan marocain brodé');
     expect(find.text('Vélo urbain'), findsNothing);
 
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Services'));
+    await backToSearchAndFilters();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Services'));
     await tester.pumpAndSettle();
     await showText('1 résultat(s)');
     await showText('Cours de guitare');
     expect(find.text('Caftan marocain brodé'), findsNothing);
 
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Tout'));
+    await backToSearchAndFilters();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Tout'));
     await tester.pumpAndSettle();
     await showText('4 résultat(s)');
