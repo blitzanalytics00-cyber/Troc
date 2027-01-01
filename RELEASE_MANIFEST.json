@@ -559,8 +559,8 @@
     },
     {
       "path": "mobile/lib/main.dart",
-      "size": 127391,
-      "sha256": "f67b22c0f5b0fcb6e5db83fe081bdac1eb8e9ed737cbf4087185d1d1c35e43c3"
+      "size": 127501,
+      "sha256": "292259ac729fb2a8a77bba68312264923d01fe12e4296be784de0870babbfc77"
     },
     {
       "path": "mobile/lib/src/api_client.dart",
@@ -569,8 +569,8 @@
     },
     {
       "path": "mobile/lib/src/demo_screen.dart",
-      "size": 43192,
-      "sha256": "2248bc39cd260d310d623168b047c61b3c9999a4926d89e7c6efdfc4a64b9fba"
+      "size": 43230,
+      "sha256": "3f1653b6c587efd384871cb64745f6f69b2fc3d2a88b798cf63aec3d2234b862"
     },
     {
       "path": "mobile/lib/src/troc_mark.dart",
@@ -579,8 +579,8 @@
     },
     {
       "path": "mobile/lib/src/troc_sound.dart",
-      "size": 3663,
-      "sha256": "cc9e2f3330a66e976c305cc0285ef4362f4415c2f4a2dedb161f9ac2a93ea966"
+      "size": 4609,
+      "sha256": "434c414071dd5aadef43831ae5083904bdffaee62a8652794443a833f3208535"
     },
     {
       "path": "mobile/lib/src/troc_theme.dart",
