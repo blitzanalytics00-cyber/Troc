@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const api=await readFile(new URL('../mobile/lib/src/api_client.dart',import.meta.url),'utf8');
+
+test('Flutter client exposes authenticated persistent favorites operations',()=>{
+ assert.match(api,/Future<List<Map<String, dynamic>>> myFavorites\(/);
+ assert.match(api,/Future<void> addFavorite\(/);
+ assert.match(api,/Future<bool> removeFavorite\(/);
+ assert.match(api,/\/api\/v1\/my\/favorites/);
+ assert.match(api,/authenticated: true/);
+});
