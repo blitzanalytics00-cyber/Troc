@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'troc_sound.dart';
 import 'troc_mark.dart';
@@ -464,7 +466,7 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
             onChanged: (enabled) {
               setState(() => _soundEnabled = enabled);
               setDialogState(() {});
-              TrocSound.enabled = enabled;
+              unawaited(TrocSound.updateEnabled(enabled));
               if (enabled) TrocSound.play(TrocSoundCue.accept);
             },
           ),
