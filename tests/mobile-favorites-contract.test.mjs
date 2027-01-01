@@ -20,3 +20,10 @@ test('Flutter app lets members save listings and open their favorites collection
  assert.match(app, /Icons\.favorite_border/);
  assert.match(app, /Retirer des favoris/);
 });
+
+test('mobile API exposes authenticated exchange messaging and read receipts',()=>{
+ assert.match(api, /Future<List<Map<String, dynamic>>> exchangeMessages/);
+ assert.match(api, /Future<Map<String, dynamic>> sendExchangeMessage/);
+ assert.match(api, /Future<void> markExchangeMessagesRead/);
+ assert.match(api, /\/messages\/read/);
+});
