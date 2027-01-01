@@ -181,6 +181,7 @@ void main() {
     await showText('0 résultat(s)');
     await showText('Aucune annonce ne correspond à cette recherche.');
 
+    await backToSearchAndFilters();
     await tester.ensureVisible(search);
     await tester.tap(search);
     await tester.enterText(search, '');
