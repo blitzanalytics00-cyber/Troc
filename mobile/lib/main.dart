@@ -14,7 +14,11 @@ Map<String, dynamic>? _findListingById(List<Map<String, dynamic>> items, String?
   return null;
 }
 
-void main() => runApp(const TrocApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await TrocSound.initialize();
+  runApp(const TrocApp());
+}
 
 class TrocApp extends StatelessWidget {
   const TrocApp({super.key});
@@ -1589,7 +1593,7 @@ class _HomeScreenState extends State<HomeScreen> {
             subtitle: const Text('Une signature sonore originale, discrète et désactivable.'),
             onChanged: (enabled) {
               setState(() => _soundEnabled = enabled);
-              TrocSound.enabled = enabled;
+              unawaited(TrocSound.updateEnabled(enabled));
               setDialogState(() {});
               if (enabled) TrocSound.play(TrocSoundCue.accept);
             },
