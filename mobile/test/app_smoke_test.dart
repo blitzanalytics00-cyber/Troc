@@ -151,7 +151,7 @@ void main() {
     final search = find.byKey(const ValueKey('demo-search-field'));
     expect(search, findsOneWidget);
     Future<void> showText(String value) async {
-      await tester.testTextInput.hide();
+      tester.testTextInput.hide();
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text(value),
@@ -178,7 +178,7 @@ void main() {
     await tester.ensureVisible(search);
     await tester.tap(search);
     await tester.enterText(search, '');
-    await tester.testTextInput.hide();
+    tester.testTextInput.hide();
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Objets'));
     await tester.tap(find.widgetWithText(ChoiceChip, 'Objets'));
