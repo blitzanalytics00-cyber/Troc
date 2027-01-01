@@ -14,8 +14,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "size": 4436,
-      "sha256": "9443191310f779c1cc1f07b96ad76f753be547b8ced6da05c863a511787a6447"
+      "size": 4954,
+      "sha256": "fcb345975ad9b972d284f3c1c245859aed97020b5b19278955b312656de233df"
     },
     {
       "path": ".github/workflows/deploy-troc-edge-test.yml",
@@ -839,8 +839,8 @@
     },
     {
       "path": "src/repositories/postgres-exchange-messaging.js",
-      "size": 9024,
-      "sha256": "c213b60832bd66d2b9c0b9faa0ad58cbc633a79c85e1e099956e4d7cfd07f088"
+      "size": 9030,
+      "sha256": "461e4c86f9de4cd41de1065f7a111bbae818a511a137b312162b4bd9e9255157"
     },
     {
       "path": "src/repositories/postgres-exchange-workflow.js",
@@ -859,8 +859,8 @@
     },
     {
       "path": "src/repositories/postgres-loan-workflow.js",
-      "size": 10954,
-      "sha256": "9fec99c4d75f4dae7fe5dad686080527e41c997e5aec8d69d2684058adaa9963"
+      "size": 11367,
+      "sha256": "931656aa15b329bd2fb026848d163f74d6c80d5b6e956067635b8d8aef54d31d"
     },
     {
       "path": "src/repositories/postgres-notification-inbox.js",
@@ -1364,8 +1364,8 @@
     },
     {
       "path": "tests/postgres-live.integration.test.mjs",
-      "size": 36973,
-      "sha256": "96f47ec7a789286f23f311b1f0c10fe84cdebf5a4babe6a06373acb00b6f2ee8"
+      "size": 36875,
+      "sha256": "f63cc64cc34da028b5e2c6749d4737fc61dc620516359de6da7b4e8fa42c4819"
     },
     {
       "path": "tests/postgres-loan-workflow-contract.test.mjs",
