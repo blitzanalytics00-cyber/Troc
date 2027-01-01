@@ -228,6 +228,11 @@
       "sha256": "82dcf8990975b5fe9b921ad663809d4433ee45d8a30483a1a3077be5a5bc61c2"
     },
     {
+      "path": "database/migrations/040_listing_favorites.sql",
+      "size": 463,
+      "sha256": "d4061dfdf5fa85ce05619a38b0882c7ebf8ed501cdc1747622360303f921a5c8"
+    },
+    {
       "path": "database/operations/postgres-runtime-role.sql",
       "size": 5037,
       "sha256": "e2f724cce62f90f7ba67cccbec3030bcd15f1c2acadb2d4f531679eb9d05b08c"
@@ -428,6 +433,11 @@
       "sha256": "a7862762ca7cbd0c8d99c8e5bc8ced583100bea9cb8d2d51c3f6d3a34e72ab39"
     },
     {
+      "path": "docs/UX_FAVORITES_NAVIGATION_PLAN.md",
+      "size": 4176,
+      "sha256": "70c16fb5602c04ccdeaf59d25be0fb99e39afaa052d2c1064ef9ea5774438c64"
+    },
+    {
       "path": "docs/VALIDATION_LEDGER.md",
       "size": 116666,
       "sha256": "a0a65e76877f108b94705c953016e68f4cd90a8fc61c72af9dc3e192c0db2a27"
@@ -473,6 +483,11 @@
       "sha256": "8446143034d01f0ad3928a14793b219c9534f208610400eb0b5627be5ee040a1"
     },
     {
+      "path": "mobile/android/app/src/main/res/drawable-v21/launch_background.xml",
+      "size": 275,
+      "sha256": "44e490094d3ea83a96da8a7c3b0ec8c69509e74618ff9d09a5bf5f6d4133d582"
+    },
+    {
       "path": "mobile/android/app/src/main/res/drawable/launch_background.xml",
       "size": 275,
       "sha256": "44e490094d3ea83a96da8a7c3b0ec8c69509e74618ff9d09a5bf5f6d4133d582"
@@ -486,11 +501,6 @@
       "path": "mobile/android/app/src/main/res/drawable/troc_mark_splash.xml",
       "size": 1144,
       "sha256": "6bfc47a0ed4db4da923234892257366fc3f301ea5b8f5d105151dd7bb65ecbbd"
-    },
-    {
-      "path": "mobile/android/app/src/main/res/drawable-v21/launch_background.xml",
-      "size": 275,
-      "sha256": "44e490094d3ea83a96da8a7c3b0ec8c69509e74618ff9d09a5bf5f6d4133d582"
     },
     {
       "path": "mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
@@ -518,6 +528,11 @@
       "sha256": "3c34e1f298d0c9ea3455d46db6b7759c8211a49e9ec6e44b635fc5c87dfb4180"
     },
     {
+      "path": "mobile/android/app/src/main/res/values-night/styles.xml",
+      "size": 995,
+      "sha256": "8c5bad5152f217e837519f9c15211d19f39bd45f5f67faf6dd81cb4b299e518f"
+    },
+    {
       "path": "mobile/android/app/src/main/res/values/styles.xml",
       "size": 996,
       "sha256": "937d7c82f539c72eb94fd3a3773f29b3d3fef1997213c92cb632298cedf4bda9"
@@ -526,11 +541,6 @@
       "path": "mobile/android/app/src/main/res/values/troc_colors.xml",
       "size": 109,
       "sha256": "d819194f9dc18774c72cb8c44278631b40d81e40017ce894d44717944c304afd"
-    },
-    {
-      "path": "mobile/android/app/src/main/res/values-night/styles.xml",
-      "size": 995,
-      "sha256": "8c5bad5152f217e837519f9c15211d19f39bd45f5f67faf6dd81cb4b299e518f"
     },
     {
       "path": "mobile/android/app/src/profile/AndroidManifest.xml",
@@ -543,14 +553,14 @@
       "sha256": "6a26dba2cb8dfba1e74f540b0d17a89d96c1301d3c3bfda14348bed257fddcba"
     },
     {
-      "path": "mobile/android/gradle/wrapper/gradle-wrapper.properties",
-      "size": 202,
-      "sha256": "b6af85f4d33860b32baaa0b95368061157e4374b190b81cb658f8757b2db88df"
-    },
-    {
       "path": "mobile/android/gradle.properties",
       "size": 300,
       "sha256": "0f82b18017fba6bb5ce3aa4b2d1a00c9382fc8aae7b1d9326e44b18abd66d80b"
+    },
+    {
+      "path": "mobile/android/gradle/wrapper/gradle-wrapper.properties",
+      "size": 202,
+      "sha256": "b6af85f4d33860b32baaa0b95368061157e4374b190b81cb658f8757b2db88df"
     },
     {
       "path": "mobile/android/settings.gradle.kts",
@@ -564,8 +574,8 @@
     },
     {
       "path": "mobile/lib/src/api_client.dart",
-      "size": 21482,
-      "sha256": "29150c759618e6a23d29aa0e36ac82c93a96c350849766ab61e20d0b6f5d188f"
+      "size": 22377,
+      "sha256": "9a55bf3cf9d7764c8167ba5033f3af54910e551c41c619a715e8fc5b83ef1c6d"
     },
     {
       "path": "mobile/lib/src/demo_screen.dart",
@@ -779,8 +789,8 @@
     },
     {
       "path": "src/http/app.js",
-      "size": 80450,
-      "sha256": "79cccee636583960bdcbea5b61f3be2661ca468d56fdcd4472ab811ba028101e"
+      "size": 82324,
+      "sha256": "c9a072ea8884767e01a279b2fbeb74b6090215bae19cfcecc77db3714850ad84"
     },
     {
       "path": "src/neon-function.js",
@@ -814,8 +824,8 @@
     },
     {
       "path": "src/repositories/memory-repository.js",
-      "size": 25424,
-      "sha256": "6db21a1519a6360cfd1b08605bc69e084c79ed512bec3cd15c4ea0370962f335"
+      "size": 26788,
+      "sha256": "3cd1b91e4fc2c004e537ccb3c852d497ce3ffb6216c313687b112d9a5514b6fe"
     },
     {
       "path": "src/repositories/postgres-auth-repository.js",
@@ -846,6 +856,11 @@
       "path": "src/repositories/postgres-exchange-workflow.js",
       "size": 40537,
       "sha256": "bd79fd8295796ba0de16e4c91ade9db4bebb86a98904cce350c01152e512389e"
+    },
+    {
+      "path": "src/repositories/postgres-favorites-repository.js",
+      "size": 2761,
+      "sha256": "9267760b98a12d999e83dbb28b073fd489efe09abe4adebf942b637b179bb20e"
     },
     {
       "path": "src/repositories/postgres-free-loan-workflow.js",
@@ -909,8 +924,8 @@
     },
     {
       "path": "src/server.js",
-      "size": 7151,
-      "sha256": "2f9b87e9d6e6be929aae5c44e08afcad23409067cc7e2262e7b8742d11ff7e7c"
+      "size": 7292,
+      "sha256": "1d4b2bde4bf24f8fb264aa1019bc87507ff67adc8da7665a2cdaea8eaa85d599"
     },
     {
       "path": "src/services/http-notification-provider.js",
@@ -1083,6 +1098,11 @@
       "sha256": "992ad6a3ef13d7fc4fdacc4e86bed6a065570bd752ba3e6c14569d862dea9150"
     },
     {
+      "path": "tests/favorites-http.test.mjs",
+      "size": 3605,
+      "sha256": "526803ee273bb888dea2adcc6f50e92e5a6e83b2c7e2154ebdaadd960f8ea1ba"
+    },
+    {
       "path": "tests/free-loan-product-decision.test.mjs",
       "size": 888,
       "sha256": "6954c5c3af0f262112fb00f4f686ff9ce4e23fe3cf69c542d9e83a43f1e0f1e1"
@@ -1228,6 +1248,11 @@
       "sha256": "ad4a435910e53681872f9606be8d5fc60cf808d98a2041d60ec2be5461f0909d"
     },
     {
+      "path": "tests/mobile-favorites-contract.test.mjs",
+      "size": 560,
+      "sha256": "80dc1e64c4ba61212cf61e47d43b1e3e1d42e8f30b2ca25447c1d911dab2162d"
+    },
+    {
       "path": "tests/mobile-four-member-circular-exchange-contract.test.mjs",
       "size": 1193,
       "sha256": "23ad60fe47b4298f59548ccf27b06f7e0cd75d98fc02b840bd87d07c765382ae"
@@ -1351,6 +1376,11 @@
       "path": "tests/postgres-exchange-reconciliation-contract.test.mjs",
       "size": 1124,
       "sha256": "068e202f055cf115680e9dccf2a041f018ca10fe8b3c39b7919013e4e91e987e"
+    },
+    {
+      "path": "tests/postgres-favorites.test.mjs",
+      "size": 1607,
+      "sha256": "9bebc8a22c3aebad6721791930ed39f6891d8e32e81585cc0eeae05325eb7196"
     },
     {
       "path": "tests/postgres-free-loan-workflow-contract.test.mjs",
