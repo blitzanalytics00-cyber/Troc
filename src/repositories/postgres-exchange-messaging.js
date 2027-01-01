@@ -137,7 +137,7 @@ export function createPostgresExchangeMessaging(pool) {
            SELECT ep.user_id, 'EXCHANGE_MESSAGE',
                   jsonb_build_object('exchangeId',$1::text,'messageId',$2::text,'senderUserId',$3::text)
            FROM exchange_participants ep
-           WHERE ep.exchange_id=$1 AND ep.user_id <> $3`,
+           WHERE ep.exchange_id=$1 AND ep.user_id <> $3::uuid`,
           [exchangeId, saved.id, actorUserId]
         );
         // PostgreSQL delivers NOTIFY only after this transaction commits.
