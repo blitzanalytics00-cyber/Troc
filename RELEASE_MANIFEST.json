@@ -234,8 +234,8 @@
     },
     {
       "path": "database/operations/postgres-runtime-role.sql",
-      "size": 5037,
-      "sha256": "e2f724cce62f90f7ba67cccbec3030bcd15f1c2acadb2d4f531679eb9d05b08c"
+      "size": 5064,
+      "sha256": "986d0f7a6f7f406b4d354308f458b8728c170d79a52350f52bceff28af9459cb"
     },
     {
       "path": "docker-compose.yml",
@@ -1394,8 +1394,8 @@
     },
     {
       "path": "tests/postgres-live.integration.test.mjs",
-      "size": 37029,
-      "sha256": "523bdadaed5f51324b4c7c220c6e4ba3171fd720978dae6aa8c15ad98750ae1f"
+      "size": 37586,
+      "sha256": "163053e3d9526069ddb4ebe6d8e82be524dc61f6413c2b34ccbfe890ef653f34"
     },
     {
       "path": "tests/postgres-loan-workflow-contract.test.mjs",
