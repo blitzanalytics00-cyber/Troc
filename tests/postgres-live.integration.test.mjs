@@ -92,7 +92,7 @@ test('PostgreSQL live: runtime role can use the member-scoped favorites table', 
   assert.deepEqual(privileges.rows[0], { can_select: true, can_insert: true, can_delete: true });
 });
 
-test('PostgreSQL live: every repository migration is recorded in the local migration inventory', { skip: !liveTest }, async () => {
+test('PostgreSQL live: current migration inventory includes the favorites schema', { skip: !liveTest }, async () => {
   const migrationFiles = (await readdir(new URL('../database/migrations/', import.meta.url)))
     .filter(name => /^\d{3}_[a-z0-9_]+\.sql$/.test(name));
   assert.ok(migrationFiles.includes('040_listing_favorites.sql'));
