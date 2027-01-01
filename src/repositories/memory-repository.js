@@ -14,6 +14,7 @@ export function createMemoryRepository(seed = {}) {
   const blocks = new Map();
   const listingPhotos = new Map((seed.listingPhotos ?? []).map(item => [item.id, structuredClone(item)]));
   const swapFeedback = new Map((seed.swapFeedback ?? []).map(item => [`${item.userId}:${item.listingId}`, structuredClone(item)]));
+  const favorites = new Map((seed.favorites ?? []).map(item => [`${item.userId}:${item.listingId}`, structuredClone(item)]));
   return {
     async createUserReport({ reporterUserId, targetType, targetId, category, description }) {
       if (!['LISTING','USER'].includes(targetType) || !['SCAM','PROHIBITED_CONTENT','HARASSMENT','SPAM','OTHER'].includes(category) || typeof description !== 'string' || description.trim().length < 10 || description.trim().length > 2000) throw new Error('INVALID_REPORT');
@@ -99,6 +100,23 @@ export function createMemoryRepository(seed = {}) {
       photo.moderationStatus = decision; photo.moderatedAt = new Date().toISOString(); photo.moderatedBy = moderatorUserId; photo.moderationReason = reason ?? null;
       return { id:photo.id, listingId:photo.listingId, moderationStatus:photo.moderationStatus, moderatedAt:photo.moderatedAt, moderationReason:photo.moderationReason };
     },
+    async addFavorite({ userId, listingId }) {
+      const listing = listings.get(listingId);
+      if (!listing || listing.ownerUserId === userId || listing.status !== 'PUBLISHED' || !(await this.isUserActive(listing.ownerUserId))) throw new Error('FAVORITE_TARGET_NOT_FOUND');
+      const key = `${userId}:${listingId}`;
+      const item = favorites.get(key) ?? { userId, listingId, createdAt: new Date().toISOString() };
+      favorites.set(key, item);
+      return { listingId, createdAt: item.createdAt };
+    },
+    async listFavorites(userId, { limit = 50, offset = 0 } = {}) {
+      const safeLimit = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 50));
+      const safeOffset = Math.max(0, Number.parseInt(offset, 10) || 0);
+      return [...favorites.values()].filter(item => item.userId === userId).sort((a,b) => b.createdAt.localeCompare(a.createdAt)).slice(safeOffset, safeOffset + safeLimit).map(item => {
+        const listing = listings.get(item.listingId);
+        return listing?.status === 'PUBLISHED' ? { ...structuredClone(listing), favoritedAt: item.createdAt } : null;
+      }).filter(Boolean);
+    },
+    async removeFavorite({ userId, listingId }) { return favorites.delete(`${userId}:${listingId}`); },
     async setSwapFeedback({ userId, listingId, feedback }) {
       if (!['INTERESTED','NOT_INTERESTED','HIDE_LISTING'].includes(feedback)) throw new Error('INVALID_SWAP_FEEDBACK');
       const listing = listings.get(listingId);

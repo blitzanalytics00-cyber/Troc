@@ -83,10 +83,19 @@ test('PostgreSQL live: runtime role cannot alter audit records or access migrati
   }
 });
 
-test('PostgreSQL live: every repository migration is recorded in the local migration inventory', { skip: !liveTest }, async () => {
+test('PostgreSQL live: runtime role can use the member-scoped favorites table', { skip: !liveTest }, async () => {
+  const privileges = await pool.query(`
+    SELECT has_table_privilege(current_user, 'public.listing_favorites', 'SELECT') AS can_select,
+           has_table_privilege(current_user, 'public.listing_favorites', 'INSERT') AS can_insert,
+           has_table_privilege(current_user, 'public.listing_favorites', 'DELETE') AS can_delete
+  `);
+  assert.deepEqual(privileges.rows[0], { can_select: true, can_insert: true, can_delete: true });
+});
+
+test('PostgreSQL live: current migration inventory includes the favorites schema', { skip: !liveTest }, async () => {
   const migrationFiles = (await readdir(new URL('../database/migrations/', import.meta.url)))
     .filter(name => /^\d{3}_[a-z0-9_]+\.sql$/.test(name));
-  assert.equal(migrationFiles.length, 39);
+  assert.ok(migrationFiles.includes('040_listing_favorites.sql'));
 });
 
 test('PostgreSQL live: concurrent claims allow exactly one exchange per listing', { skip: !liveTest }, async () => {

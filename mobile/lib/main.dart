@@ -244,6 +244,8 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _soundEnabled = TrocSound.enabled;
   Future<List<dynamic>>? _exchanges;
   Future<List<dynamic>>? _listings;
+  Future<List<Map<String, dynamic>>>? _favorites;
+  Set<String> _favoriteIds = <String>{};
   Future<List<dynamic>>? _myListings;
   Future<List<dynamic>>? _loans;
   Future<List<dynamic>>? _freeLoans;
@@ -263,6 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _exchanges = widget.api.myExchanges();
     _myListings = widget.api.myListings();
+    _loadFavorites(rebuild: false);
     _loans = widget.api.myLoans();
     _freeLoans = widget.api.myFreeLoans();
     _donations = widget.api.myDonations();
@@ -497,6 +500,75 @@ class _HomeScreenState extends State<HomeScreen> {
       }).toList());
     },
   );
+
+  void _loadFavorites({bool rebuild = true}) {
+    final future = widget.api.myFavorites();
+    if (rebuild && mounted) { setState(() => _favorites = future); } else { _favorites = future; }
+    future.then((items) {
+      if (!mounted) return;
+      setState(() => _favoriteIds = items.map((item) => item['id']?.toString() ?? '').where((id) => id.isNotEmpty).toSet());
+    }, onError: (_) {});
+  }
+
+  Future<void> _toggleFavorite(Map<String, dynamic> listing) async {
+    final id = listing['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    final wasSaved = _favoriteIds.contains(id);
+    try {
+      if (wasSaved) { await widget.api.removeFavorite(id); } else { await widget.api.addFavorite(id); }
+      if (!mounted) return;
+      setState(() {
+        if (wasSaved) { _favoriteIds.remove(id); } else { _favoriteIds.add(id); }
+        _favorites = widget.api.myFavorites();
+      });
+      if (_soundEnabled) TrocSound.play(TrocSoundCue.tap);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(wasSaved ? 'Annonce retirée de vos favoris.' : 'Annonce ajoutée à vos favoris.')));
+    } on TrocApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Modification des favoris impossible : ${e.message}')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Favoris indisponibles. Vérifiez votre connexion.')));
+    }
+  }
+
+  Future<void> _showFavorites() async {
+    _loadFavorites();
+    await showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, showDragHandle: true,
+      builder: (sheetContext) => SafeArea(child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+        child: SizedBox(height: MediaQuery.of(sheetContext).size.height * .72, child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Mes favoris', style: Theme.of(sheetContext).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            Expanded(child: FutureBuilder<List<Map<String, dynamic>>>(
+              future: _favorites,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+                if (snapshot.hasError) return const ListTile(leading: Icon(Icons.cloud_off), title: Text('Favoris indisponibles'), subtitle: Text('Réessayez dans un instant.'));
+                final items = snapshot.data ?? [];
+                if (items.isEmpty) return const Center(child: Text('Vos annonces enregistrées apparaîtront ici.'));
+                return ListView.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    return ListTile(
+                      leading: const Icon(Icons.bookmark_outline),
+                      title: Text(item['title']?.toString() ?? 'Annonce'),
+                      subtitle: Text('${item['category'] ?? ''} · ${item['city'] ?? ''}'),
+                      trailing: IconButton(tooltip: 'Retirer des favoris', onPressed: () => _toggleFavorite(item), icon: const Icon(Icons.favorite)),
+                      onTap: () { Navigator.pop(sheetContext); _showListing(item); },
+                    );
+                  },
+                );
+              },
+            )),
+          ],
+        )),
+      )),
+    );
+  }
 
   void _loadListings() {
     setState(() {
@@ -972,6 +1044,11 @@ class _HomeScreenState extends State<HomeScreen> {
           subtitle: Text([metadata, description].where((v) => v.isNotEmpty).join('\n'), maxLines: 3, overflow: TextOverflow.ellipsis),
           isThreeLine: description.isNotEmpty,
           onTap: () => _showListing(value),
+          trailing: IconButton(
+            tooltip: _favoriteIds.contains(value['id']?.toString() ?? '') ? 'Retirer des favoris' : 'Ajouter aux favoris',
+            onPressed: () => _toggleFavorite(Map<String, dynamic>.from(value)),
+            icon: Icon(_favoriteIds.contains(value['id']?.toString() ?? '') ? Icons.favorite : Icons.favorite_border),
+          ),
         ));
       }).toList());
     },
@@ -1061,6 +1138,106 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     )));
     controller.dispose();
+  }
+
+  Future<void> _showExchangeMessages(String exchangeId) async {
+    final composer = TextEditingController();
+    var messagesFuture = widget.api.exchangeMessages(exchangeId);
+    var sending = false;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height * .72,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Messages de l’échange', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: FutureBuilder<List<Map<String, dynamic>>>(
+                      future: messagesFuture,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+                        if (snapshot.hasError) return const Center(child: Text('Messages indisponibles. Réessayez.'));
+                        final messages = snapshot.data ?? [];
+                        if (messages.isEmpty) return const Center(child: Text('Aucun message. Vous pouvez démarrer la conversation.'));
+                        final unreadIds = messages.where((message) => message['senderUserId']?.toString() != widget.userId && message['id'] != null).map((message) => message['id'].toString()).toList();
+                        if (unreadIds.isNotEmpty) unawaited(widget.api.markExchangeMessagesRead(exchangeId, unreadIds).catchError((_) {}));
+                        return ListView.builder(
+                          reverse: true,
+                          itemCount: messages.length,
+                          itemBuilder: (context, index) {
+                            final message = messages[index];
+                            final mine = message['senderUserId']?.toString() == widget.userId;
+                            return Align(
+                              alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+                              child: Container(
+                                constraints: const BoxConstraints(maxWidth: 300),
+                                margin: const EdgeInsets.symmetric(vertical: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                                decoration: BoxDecoration(
+                                  color: mine ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Text(mine ? 'Vous' : 'Participant', style: Theme.of(context).textTheme.labelSmall),
+                                  const SizedBox(height: 3),
+                                  Text(message['body']?.toString() ?? ''),
+                                  if (message['createdAt'] != null) Text(message['createdAt'].toString(), style: Theme.of(context).textTheme.labelSmall),
+                                ]),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(child: TextField(
+                      controller: composer,
+                      minLines: 1,
+                      maxLines: 3,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(hintText: 'Écrire un message…', border: OutlineInputBorder(), isDense: true),
+                    )),
+                    const SizedBox(width: 8),
+                    IconButton.filled(
+                      tooltip: 'Envoyer',
+                      onPressed: sending ? null : () async {
+                        final body = composer.text.trim();
+                        if (body.isEmpty) return;
+                        setSheetState(() => sending = true);
+                        try {
+                          await widget.api.sendExchangeMessage(exchangeId, body);
+                          composer.clear();
+                          messagesFuture = widget.api.exchangeMessages(exchangeId);
+                          if (sheetContext.mounted) setSheetState(() => sending = false);
+                        } on TrocApiException catch (error) {
+                          if (sheetContext.mounted) setSheetState(() => sending = false);
+                          if (sheetContext.mounted) ScaffoldMessenger.of(sheetContext).showSnackBar(SnackBar(content: Text('Envoi impossible : ${error.message}')));
+                        } catch (_) {
+                          if (sheetContext.mounted) setSheetState(() => sending = false);
+                          if (sheetContext.mounted) ScaffoldMessenger.of(sheetContext).showSnackBar(const SnackBar(content: Text('Serveur inaccessible. Réessayez.')));
+                        }
+                      },
+                      icon: sending ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send),
+                    ),
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    composer.dispose();
   }
 
   Future<void> _showExchangeHistory(String exchangeId) async {
@@ -1558,6 +1735,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (id.isNotEmpty && (state == 'PROPOSED' || state == 'NEGOTIATING')) Wrap(alignment: WrapAlignment.end, spacing: 8, children: [TextButton.icon(onPressed: () => _showExchangeHistory(id), icon: const Icon(Icons.history), label: const Text('Historique')), OutlinedButton.icon(onPressed: () => _reviseExchangeTerms(value), icon: const Icon(Icons.edit_note), label: const Text('Négocier')), TextButton.icon(onPressed: () => _rejectExchange(id), icon: const Icon(Icons.close), label: const Text('Refuser'))]),
           if (id.isNotEmpty && (state == 'ACCEPTED' || state == 'IN_PROGRESS')) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => _showExchangeHistory(id), icon: const Icon(Icons.history), label: const Text('Historique des conditions'))),
           const SizedBox(height: 8),
+          if (id.isNotEmpty) Align(alignment: Alignment.centerRight, child: OutlinedButton.icon(onPressed: () => _showExchangeMessages(id), icon: const Icon(Icons.chat_bubble_outline), label: const Text('Messages'))),
           if (alreadyConsented) const Row(children: [Icon(Icons.check_circle, color: Colors.green, size: 18), SizedBox(width: 6), Text('Votre accord est enregistré')]),
           if (state == 'ACCEPTED' || state == 'IN_PROGRESS') ...[
             Builder(builder: (context) {
@@ -1614,6 +1792,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('TROC'), actions: [
+      IconButton(tooltip: 'Mes favoris', onPressed: _showFavorites, icon: Icon(_favoriteIds.isEmpty ? Icons.favorite_border : Icons.favorite)),
       IconButton(tooltip: 'Sons', onPressed: _showSoundSettings, icon: Icon(_soundEnabled ? Icons.volume_up_outlined : Icons.volume_off_outlined)),
       IconButton(tooltip: 'Déconnexion', onPressed: () async { await widget.api.logout(); if (context.mounted) Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const ApiSetupScreen()), (_) => false); }, icon: const Icon(Icons.logout)),
     ]),

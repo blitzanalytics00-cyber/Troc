@@ -181,6 +181,27 @@ export function createHandler({ repository, authService, photoStorage = null, se
       });
       return send(200, { listings });
     }
+    if (req.method === 'GET' && url.pathname === '/api/v1/my/favorites') {
+      const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
+      if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
+      const listings = await repository.listFavorites(actor.id, { limit: url.searchParams.get('limit') || 50, offset: url.searchParams.get('offset') || 0 });
+      return send(200, { listings });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/v1/my/favorites') {
+      const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
+      if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
+      let body; try { body = await readJson(req); } catch (error) { return send(error.code === 'BODY_TOO_LARGE' ? 413 : 400, { error: error.code === 'BODY_TOO_LARGE' ? 'BODY_TOO_LARGE' : 'INVALID_JSON' }); }
+      if (typeof body?.listingId !== 'string' || !body.listingId.trim()) return send(400, { error: 'INVALID_LISTING_ID' });
+      try { return send(201, { favorite: await repository.addFavorite({ userId: actor.id, listingId: body.listingId.trim() }) }); }
+      catch (error) { return error.message === 'FAVORITE_TARGET_NOT_FOUND' ? send(404, { error: error.message }) : send(400, { error: 'FAVORITE_REJECTED' }); }
+    }
+    const favoriteDelete = url.pathname.match(/^\/api\/v1\/my\/favorites\/([^/]+)$/);
+    if (req.method === 'DELETE' && favoriteDelete) {
+      const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
+      if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
+      const removed = await repository.removeFavorite({ userId: actor.id, listingId: decodeURIComponent(favoriteDelete[1]) });
+      return send(200, { removed });
+    }
     if (req.method === 'POST' && url.pathname === '/api/v1/swaps/feedback') {
       const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
       if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });

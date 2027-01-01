@@ -1,5 +1,5 @@
 -- TROC PostgreSQL runtime privileges.
--- Run as the database owner (neondb_owner) AFTER all 38 schema migrations.
+-- Run as the database owner (neondb_owner) AFTER all numbered schema migrations.
 -- This creates a NOLOGIN group role; create the LOGIN credential separately
 -- through Neon with read_only access, then grant troc_app to that login role.
 -- Never use neondb_owner as the application's DATABASE_URL account.
@@ -38,6 +38,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
   free_loan_events,
   free_loans,
   listing_active_claims,
+  listing_favorites,
   listing_photos,
   listing_reservations,
   listings,
