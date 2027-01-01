@@ -188,7 +188,8 @@ void main() {
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
     await backToSearchAndFilters();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Objets'));
+    await showText('Objets');
+    await tester.tap(find.text('Objets'));
     await tester.pumpAndSettle();
     await showText('2 résultat(s)');
     await showText('Vélo urbain');
@@ -196,21 +197,24 @@ void main() {
     expect(find.text('Caftan marocain brodé'), findsNothing);
 
     await backToSearchAndFilters();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Mode'));
+    await showText('Mode');
+    await tester.tap(find.text('Mode'));
     await tester.pumpAndSettle();
     await showText('1 résultat(s)');
     await showText('Caftan marocain brodé');
     expect(find.text('Vélo urbain'), findsNothing);
 
     await backToSearchAndFilters();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Services'));
+    await showText('Services');
+    await tester.tap(find.text('Services'));
     await tester.pumpAndSettle();
     await showText('1 résultat(s)');
     await showText('Cours de guitare');
     expect(find.text('Caftan marocain brodé'), findsNothing);
 
     await backToSearchAndFilters();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Tout'));
+    await showText('Tout');
+    await tester.tap(find.text('Tout'));
     await tester.pumpAndSettle();
     await showText('4 résultat(s)');
     await showText('Vélo urbain');
