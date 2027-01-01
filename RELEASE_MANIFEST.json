@@ -234,8 +234,8 @@
     },
     {
       "path": "database/migrations/041_saved_listing_searches.sql",
-      "size": 3066,
-      "sha256": "97454019bd4dd0b23b4eea95a86abeddd88a76417815a1e7e25308c6c8f2f5e7"
+      "size": 3169,
+      "sha256": "232f3538c7f8ba8e31462680be416839f9dd2e1305eef17e165edc0fcabd4d04"
     },
     {
       "path": "database/operations/postgres-runtime-role.sql",
@@ -574,8 +574,8 @@
     },
     {
       "path": "mobile/lib/main.dart",
-      "size": 145119,
-      "sha256": "29900ced84bf2f38b37b7781740e86f31cbcc0c48912378bb536661366145621"
+      "size": 145133,
+      "sha256": "6e21d3ad763a3935a1f7428179c51f407f5c149e6498c34a50b31512297b00a0"
     },
     {
       "path": "mobile/lib/src/api_client.dart",
@@ -794,8 +794,8 @@
     },
     {
       "path": "src/http/app.js",
-      "size": 85921,
-      "sha256": "126ef2dd6842644122cef954529780fbd83a5f0caa1b12313e27b38e25560fa4"
+      "size": 86057,
+      "sha256": "f589d82fa29cd3321fca77bfac07e26150430a10a5fc254ae78ac593010b326a"
     },
     {
       "path": "src/neon-function.js",
@@ -829,8 +829,8 @@
     },
     {
       "path": "src/repositories/memory-repository.js",
-      "size": 30076,
-      "sha256": "bc178a9a2cbe2e1520b49f629f40dc17f645b510e4c00c1ab14800bc201f8cce"
+      "size": 30077,
+      "sha256": "7589cb3ef7eb24a729ef3c3da1e57cb4655503cdacd029439c07ec42b1cd46bd"
     },
     {
       "path": "src/repositories/postgres-auth-repository.js",
@@ -894,8 +894,8 @@
     },
     {
       "path": "src/repositories/postgres-saved-searches.js",
-      "size": 4828,
-      "sha256": "afe40c372cd65243538f640e04d3b9c179289ce8b1f46be5109c6193eb243995"
+      "size": 4835,
+      "sha256": "15eaa910b55b522d0c9922be04dcb9eb5db2b0cc0d84921895895be03df450db"
     },
     {
       "path": "src/repositories/postgres-swap-feedback.js",
@@ -1469,8 +1469,8 @@
     },
     {
       "path": "tests/saved-searches-http.test.mjs",
-      "size": 4917,
-      "sha256": "d5963c52705ae2fa9b2933e15cfd174236f76433ac2f1d96779b7c18c14ef15e"
+      "size": 4915,
+      "sha256": "329255efaef5652764dbce51dfdfbb7d9b45a1df7aba5cefbc6b77923724ab89"
     },
     {
       "path": "tests/scheduled-tasks.test.mjs",
