@@ -15,6 +15,7 @@ export function createMemoryRepository(seed = {}) {
   const listingPhotos = new Map((seed.listingPhotos ?? []).map(item => [item.id, structuredClone(item)]));
   const swapFeedback = new Map((seed.swapFeedback ?? []).map(item => [`${item.userId}:${item.listingId}`, structuredClone(item)]));
   const favorites = new Map((seed.favorites ?? []).map(item => [`${item.userId}:${item.listingId}`, structuredClone(item)]));
+  const savedSearches = new Map((seed.savedSearches ?? []).map(item => [item.id, structuredClone(item)]));
   return {
     async createUserReport({ reporterUserId, targetType, targetId, category, description }) {
       if (!['LISTING','USER'].includes(targetType) || !['SCAM','PROHIBITED_CONTENT','HARASSMENT','SPAM','OTHER'].includes(category) || typeof description !== 'string' || description.trim().length < 10 || description.trim().length > 2000) throw new Error('INVALID_REPORT');
@@ -117,6 +118,36 @@ export function createMemoryRepository(seed = {}) {
       }).filter(Boolean);
     },
     async removeFavorite({ userId, listingId }) { return favorites.delete(`${userId}:${listingId}`); },
+    async listSavedSearches(userId) {
+      return [...savedSearches.values()].filter(item => item.userId === userId).sort((a,b) => b.createdAt.localeCompare(a.createdAt)).map(item => structuredClone(item));
+    },
+    async createSavedSearch(userId, input) {
+      const clean = value => value == null || value === '' ? null : typeof value === 'string' ? value.trim() : undefined;
+      const value = { name:clean(input?.name), city:clean(input?.city), category:clean(input?.category), listingType:clean(input?.listingType), listingMode:clean(input?.listingMode) };
+      if (typeof value.name !== 'string' || value.name.length < 2 || value.name.length > 80 ||
+          (value.city !== null && (typeof value.city !== 'string' || value.city.length > 100)) ||
+          (value.category !== null && (typeof value.category !== 'string' || value.category.length > 80)) ||
+          (value.listingType !== null && !['GOODS','SERVICES'].includes(value.listingType)) ||
+          (value.listingMode !== null && (typeof value.listingMode !== 'string' || !/^[A-Z_]{2,32}$/.test(value.listingMode))) ||
+          (!value.city && !value.category && !value.listingType && !value.listingMode)) throw new Error('INVALID_SAVED_SEARCH');
+      const now = new Date().toISOString();
+      const item = { id:randomUUID(), userId, ...value, isActive:true, createdAt:now, updatedAt:now };
+      savedSearches.set(item.id,item); return structuredClone(item);
+    },
+    async updateSavedSearch(userId, searchId, input) {
+      const old=savedSearches.get(searchId); if(!old || old.userId!==userId) return null;
+      const replacement=await this.createSavedSearch(userId,input); savedSearches.delete(replacement.id);
+      const item={...old,...replacement,id:searchId,createdAt:old.createdAt,updatedAt:new Date().toISOString()};
+      savedSearches.set(searchId,item); return structuredClone(item);
+    },
+    async setSavedSearchActive(userId, searchId, isActive) {
+      const item=savedSearches.get(searchId); if(!item || item.userId!==userId) return null;
+      item.isActive=isActive; item.updatedAt=new Date().toISOString(); return structuredClone(item);
+    },
+    async deleteSavedSearch(userId, searchId) {
+      const item=savedSearches.get(searchId); if(!item || item.userId!==userId) return false;
+      return savedSearches.delete(searchId);
+    },
     async setSwapFeedback({ userId, listingId, feedback }) {
       if (!['INTERESTED','NOT_INTERESTED','HIDE_LISTING'].includes(feedback)) throw new Error('INVALID_SWAP_FEEDBACK');
       const listing = listings.get(listingId);
@@ -137,7 +168,19 @@ export function createMemoryRepository(seed = {}) {
       const check = validateListingInput(input); if (!check.valid) throw new Error(check.code);
       const id = `lst_${listings.size + 1}`;
       const item = { id, ownerUserId, listingType: input.listingType, listingMode: input.listingMode ?? 'EXCHANGE', loanServiceDescription: input.loanServiceDescription?.trim() || null, title: input.title.trim(), description: input.description.trim(), category: input.category.trim(), city: input.city.trim(), estimatedValue: input.estimatedValue ?? null, currency: 'MAD', status: 'PUBLISHED', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-      listings.set(id, item); return structuredClone(item);
+      listings.set(id, item);
+      for (const search of savedSearches.values()) {
+        if (!search.isActive || search.userId === ownerUserId ||
+            (search.city && !item.city.toLowerCase().includes(search.city.toLowerCase())) ||
+            (search.category && !item.category.toLowerCase().includes(search.category.toLowerCase())) ||
+            (search.listingType && search.listingType !== item.listingType) ||
+            (search.listingMode && search.listingMode !== item.listingMode)) continue;
+        const id = String(notificationInbox.size + 1);
+        notificationInbox.set(id, { id, userId:search.userId, eventType:'SAVED_SEARCH_MATCH',
+          payload:{ savedSearchId:search.id, listingId:item.id, listingTitle:item.title, city:item.city, category:item.category },
+          createdAt:new Date().toISOString(), readAt:null });
+      }
+      return structuredClone(item);
     },
     async searchListings(filters = {}) {
       const { city, category, listingType, listingMode, limit = 20, offset = 0 } = filters;
