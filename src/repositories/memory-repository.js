@@ -16,6 +16,20 @@ export function createMemoryRepository(seed = {}) {
   const swapFeedback = new Map((seed.swapFeedback ?? []).map(item => [`${item.userId}:${item.listingId}`, structuredClone(item)]));
   const favorites = new Map((seed.favorites ?? []).map(item => [`${item.userId}:${item.listingId}`, structuredClone(item)]));
   const savedSearches = new Map((seed.savedSearches ?? []).map(item => [item.id, structuredClone(item)]));
+  const enqueueMemorySavedSearchAlerts = listing => {
+    for (const search of savedSearches.values()) {
+      if (!search.isActive || search.userId === listing.ownerUserId ||
+          (search.city && !listing.city.toLowerCase().includes(search.city.toLowerCase())) ||
+          (search.category && !listing.category.toLowerCase().includes(search.category.toLowerCase())) ||
+          (search.listingType && search.listingType !== listing.listingType) ||
+          (search.listingMode && search.listingMode !== listing.listingMode)) continue;
+      let nextId = 1; while (notificationInbox.has(String(nextId))) nextId++;
+      const id = String(nextId);
+      notificationInbox.set(id, { id, userId:search.userId, eventType:'SAVED_SEARCH_MATCH',
+        payload:{ savedSearchId:search.id, listingId:listing.id, listingTitle:listing.title, city:listing.city, category:listing.category },
+        createdAt:new Date().toISOString(), readAt:null });
+    }
+  };
   return {
     async createUserReport({ reporterUserId, targetType, targetId, category, description }) {
       if (!['LISTING','USER'].includes(targetType) || !['SCAM','PROHIBITED_CONTENT','HARASSMENT','SPAM','OTHER'].includes(category) || typeof description !== 'string' || description.trim().length < 10 || description.trim().length > 2000) throw new Error('INVALID_REPORT');
@@ -169,17 +183,7 @@ export function createMemoryRepository(seed = {}) {
       const id = `lst_${listings.size + 1}`;
       const item = { id, ownerUserId, listingType: input.listingType, listingMode: input.listingMode ?? 'EXCHANGE', loanServiceDescription: input.loanServiceDescription?.trim() || null, title: input.title.trim(), description: input.description.trim(), category: input.category.trim(), city: input.city.trim(), estimatedValue: input.estimatedValue ?? null, currency: 'MAD', status: 'PUBLISHED', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
       listings.set(id, item);
-      for (const search of savedSearches.values()) {
-        if (!search.isActive || search.userId === ownerUserId ||
-            (search.city && !item.city.toLowerCase().includes(search.city.toLowerCase())) ||
-            (search.category && !item.category.toLowerCase().includes(search.category.toLowerCase())) ||
-            (search.listingType && search.listingType !== item.listingType) ||
-            (search.listingMode && search.listingMode !== item.listingMode)) continue;
-        const id = String(notificationInbox.size + 1);
-        notificationInbox.set(id, { id, userId:search.userId, eventType:'SAVED_SEARCH_MATCH',
-          payload:{ savedSearchId:search.id, listingId:item.id, listingTitle:item.title, city:item.city, category:item.category },
-          createdAt:new Date().toISOString(), readAt:null });
-      }
+      enqueueMemorySavedSearchAlerts(item);
       return structuredClone(item);
     },
     async searchListings(filters = {}) {
@@ -216,7 +220,10 @@ export function createMemoryRepository(seed = {}) {
       if (!(await this.isUserActive(ownerUserId))) throw new Error('ACCOUNT_NOT_ACTIVE');
       if (!['DRAFT','PUBLISHED','ARCHIVED'].includes(status)) throw new Error('INVALID_STATUS');
       if (['RESERVED','EXCHANGED','REMOVED'].includes(item.status)) throw new Error('LISTING_LOCKED');
-      const updated = { ...item, status, updatedAt: new Date().toISOString() }; listings.set(id, updated); return structuredClone(updated);
+      const previousStatus = item.status;
+      const updated = { ...item, status, updatedAt: new Date().toISOString() }; listings.set(id, updated);
+      if (status === 'PUBLISHED' && previousStatus !== 'PUBLISHED') enqueueMemorySavedSearchAlerts(updated);
+      return structuredClone(updated);
     },
     async getExchange(id) { const item = exchanges.get(id); return item ? structuredClone(item) : null; },
     async saveExchange(item) { exchanges.set(item.id, structuredClone(item)); return structuredClone(item); },
