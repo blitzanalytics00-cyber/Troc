@@ -14,8 +14,8 @@ export function createPostgresSavedSearchRepository(pool) {
     const listingType = clean(input.listingType), listingMode = clean(input.listingMode);
     if (typeof name !== 'string' || name.length < 2 || name.length > 80 ||
         (city !== null && (typeof city !== 'string' || city.length > 100)) ||
-        (category !== null && (typeof category !== 'string' || category.length > 80)) ||
-        (listingType !== null && !['GOODS','SERVICES'].includes(listingType)) ||
+        (category !== null && (typeof category !== 'string' || category.length > 100)) ||
+        (listingType !== null && !['GOODS','SERVICE'].includes(listingType)) ||
         (listingMode !== null && (typeof listingMode !== 'string' || !/^[A-Z_]{2,32}$/.test(listingMode))) ||
         (!city && !category && !listingType && !listingMode)) throw new Error('INVALID_SAVED_SEARCH');
     return { name, city, category, listingType, listingMode };
