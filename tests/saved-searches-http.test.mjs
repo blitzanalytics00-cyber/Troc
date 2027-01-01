@@ -62,6 +62,6 @@ test('migration installs durable, idempotent saved-search alert fan-out', async 
   assert.match(sql,/PRIMARY KEY \(saved_search_id, listing_id\)/);
   assert.match(sql,/INSERT INTO notification_outbox/);
   assert.match(sql,/AFTER INSERT OR UPDATE OF status ON listings/);
-  assert.equal((sql.match(/\\bBEGIN;/g) ?? []).length,1);
-  assert.equal((sql.match(/\\bCOMMIT;/g) ?? []).length,1);
+  assert.equal((sql.match(/\bBEGIN;/g) ?? []).length,1);
+  assert.equal((sql.match(/\bCOMMIT;/g) ?? []).length,1);
 });
