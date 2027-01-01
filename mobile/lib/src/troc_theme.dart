@@ -11,14 +11,13 @@ abstract final class TrocPalette {
 
   // Human, readable typography and surfaces.
   static const ink = Color(0xFF352A24);
-  static const muted = Color(0xFF70736A);
+  static const muted = Color(0xFF66645D);
 
-  // Brand accents: deep green, fired clay and restrained blue.
+  // Brand accents: the two brand colours are deep green and fired clay.
   static const forest = Color(0xFF244B3F);
   static const forestSoft = Color(0xFFE5EDE7);
   static const clay = Color(0xFFB9654B);
   static const oxide = Color(0xFF934B3B);
-  static const cobalt = Color(0xFF315A78);
   static const sage = Color(0xFF788779);
   static const sand = Color(0xFFE9DFD0);
 }
@@ -31,7 +30,7 @@ abstract final class TrocTheme {
       onPrimary: TrocPalette.paper,
       secondary: TrocPalette.clay,
       onSecondary: Colors.white,
-      tertiary: TrocPalette.cobalt,
+      tertiary: TrocPalette.oxide,
       onTertiary: Colors.white,
       error: Color(0xFFB3261E),
       onError: Colors.white,

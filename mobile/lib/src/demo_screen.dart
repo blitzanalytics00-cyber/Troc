@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'troc_sound.dart';
 import 'troc_mark.dart';
@@ -16,13 +18,13 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
   static const _muted = TrocPalette.muted;
   static const _paper = TrocPalette.chalk;
   static const _teal = TrocPalette.forest;
-  static const _coral = TrocPalette.clay;
+  static const _coral = TrocPalette.oxide;
   static const _gold = TrocPalette.sage;
   static const _line = TrocPalette.line;
   static const _listings = [
     ('Vélo urbain', 'Sport & mobilité', 'Casablanca', 'Cherche un ordinateur', Icons.directions_bike, Color(0xFFE7EBDD), Color(0xFF536D55), 'https://images.unsplash.com/photo-1601840713997-8e58ae8ceca3?auto=format&fit=crop&w=480&q=82'),
     ('Machine à café', 'Maison', 'Rabat', 'Cherche un meuble compact', Icons.coffee, Color(0xFFF2E2D2), Color(0xFF9B6046), 'https://images.unsplash.com/photo-1772442363880-17ad476bdfee?auto=format&fit=crop&w=480&q=82'),
-    ('Cours de guitare', 'Services', 'Casablanca', 'Cherche aide photo', Icons.music_note, Color(0xFFE4E8ED), Color(0xFF536579), 'https://images.unsplash.com/photo-1659384014880-18af9a1aaaeb?auto=format&fit=crop&w=480&q=82'),
+    ('Cours de guitare', 'Services', 'Casablanca', 'Cherche aide photo', Icons.music_note, Color(0xFFE9DFD0), Color(0xFF244B3F), 'https://images.unsplash.com/photo-1659384014880-18af9a1aaaeb?auto=format&fit=crop&w=480&q=82'),
     ('Caftan marocain brodé', 'Mode & tradition', 'Fès', 'Cherche un prêt ou un échange', Icons.checkroom, Color(0xFFF0E5E2), Color(0xFF8B4D45), 'https://images.pexels.com/photos/33846700/pexels-photo-33846700.jpeg?cs=srgb&dl=pexels-abdelilah-hibat-allah-1652683667-33846700.jpg&fm=jpg'),
   ];
 
@@ -55,10 +57,10 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           title: Row(children: [
-            Container(
-              width: 31, height: 31,
-              decoration: BoxDecoration(color: _teal, borderRadius: BorderRadius.circular(10)),
-              child: const TrocMark(color: Colors.white, size: 19),
+            const SizedBox(
+              width: 31,
+              height: 31,
+              child: TrocMark(size: 29),
             ),
             const SizedBox(width: 9),
             const Text('TROC', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.4, color: _ink)),
@@ -269,7 +271,7 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
         _demoChainRow('LE', 'Leïla', 'Appareil photo', 'reçoit un vélo', _teal),
         _demoChainRow('SA', 'Samira', 'Vélo urbain', 'reçoit un ordinateur', _coral),
         _demoChainRow('YA', 'Yassine', 'Ordinateur', 'reçoit une guitare', _gold),
-        _demoChainRow('ME', 'Mehdi', 'Guitare', 'reçoit un appareil photo', TrocPalette.cobalt),
+        _demoChainRow('ME', 'Mehdi', 'Guitare', 'reçoit un appareil photo', TrocPalette.clay),
         const SizedBox(height: 8),
         const Text('Quatre personnes. Quatre besoins satisfaits. Aucun paiement entre membres.', style: TextStyle(color: _ink, fontSize: 10, height: 1.4, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
@@ -420,15 +422,20 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
             Container(padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: _paper, borderRadius: BorderRadius.circular(11)), child: const Text('Démonstration hors ligne : aucun bien n’est réservé et aucune opération réelle n’est déclenchée.', style: TextStyle(color: _muted, fontSize: 10, height: 1.4))),
             const SizedBox(height: 16),
             Row(children: [
-              if (step > 0) Expanded(child: OutlinedButton(onPressed: () => setDialogState(() => step--), child: const Text('Retour'))),
+              if (step > 0) Expanded(child: OutlinedButton(onPressed: () {
+                  setDialogState(() => step--);
+                  if (_soundEnabled) TrocSound.play(TrocSoundCue.tap);
+                }, child: const Text('Retour'))),
               if (step > 0) const SizedBox(width: 8),
               Expanded(flex: 2, child: FilledButton(
                 onPressed: () {
                   if (step < steps.length - 1) {
                     setDialogState(() => step++);
-                    TrocSound.play(step == 2 ? TrocSoundCue.accept : TrocSoundCue.tap);
+                    if (_soundEnabled) {
+                      TrocSound.play(step == 1 ? TrocSoundCue.accept : TrocSoundCue.tap);
+                    }
                   } else {
-                    TrocSound.play(TrocSoundCue.complete);
+                    if (_soundEnabled) TrocSound.play(TrocSoundCue.complete);
                     Navigator.pop(dialogContext);
                     _showInfo('Parcours terminé', 'Vous avez parcouru les cinq étapes du SWAP. Dans la version connectée, chaque accord et chaque confirmation seront enregistrés individuellement.');
                   }
@@ -459,11 +466,18 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
             onChanged: (enabled) {
               setState(() => _soundEnabled = enabled);
               setDialogState(() {});
-              TrocSound.enabled = enabled;
+              unawaited(TrocSound.updateEnabled(enabled));
               if (enabled) TrocSound.play(TrocSoundCue.accept);
             },
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Fermer'))],
+          actions: [
+            TextButton.icon(
+              onPressed: _soundEnabled ? () => TrocSound.play(TrocSoundCue.notification) : null,
+              icon: const Icon(Icons.volume_up_outlined, size: 17),
+              label: const Text('Écouter un aperçu'),
+            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Fermer')),
+          ],
         ),
       ),
     );
@@ -642,7 +656,7 @@ class _ListingTile extends StatelessWidget {
           const SizedBox(height: 4),
           Row(children: [const Icon(Icons.location_on_outlined, size: 11, color: TrocPalette.muted), const SizedBox(width: 2), Text(city, style: const TextStyle(color: TrocPalette.muted, fontSize: 9))]),
           const SizedBox(height: 6),
-          Text(wanted, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: TrocPalette.clay, fontSize: 10, fontWeight: FontWeight.w700)),
+          Text(wanted, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: TrocPalette.oxide, fontSize: 10, fontWeight: FontWeight.w700)),
         ])),
         const Icon(Icons.chevron_right_rounded, color: TrocPalette.muted, size: 20),
       ]),
@@ -732,7 +746,7 @@ class _SwapOption extends StatelessWidget {
           const SizedBox(height: 5),
           Text(people, style: const TextStyle(color: TrocPalette.muted, fontSize: 9, fontWeight: FontWeight.w700)),
           const SizedBox(height: 7),
-          const Text('Parcourir les étapes', style: TextStyle(color: TrocPalette.clay, fontSize: 10, fontWeight: FontWeight.w800)),
+          const Text('Parcourir les étapes', style: TextStyle(color: TrocPalette.oxide, fontSize: 10, fontWeight: FontWeight.w800)),
         ])),
         const Icon(Icons.arrow_forward_ios_rounded, color: TrocPalette.muted, size: 14),
       ]),

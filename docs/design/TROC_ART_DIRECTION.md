@@ -42,18 +42,10 @@ Mots-clés : urbain, tactile, éditorial, solaire, contemporain, humain, précis
 - dégradés verts génériques, dorures décoratives et imagerie de carte postale ;
 - surcharge de cartes, capsules et icônes sans hiérarchie.
 
-## 4. Palette de départ
-Palette sémantique proposée, à tester en contraste sur appareil :
-- Craie — #F4F1EA : fond principal, lumière douce.
-- Papier — #FFFEFA : surfaces de lecture et panneaux.
-- Pierre — #D9D2C6 : séparateurs, fonds secondaires.
-- Encre — #202522 : texte principal.
-- Argile — #B85E45 : action secondaire, accent humain.
-- Oxyde — #7D4034 : accent profond et états importants.
-- Bleu cobalt — #315A78 : information, liens et repères de navigation.
-- Sauge minérale — #64766A : états positifs et confirmation, avec usage mesuré.
+## 4. Palette de marque — règle actuelle prioritaire
+La palette à appliquer sur l'application est strictement construite autour de deux couleurs de marque : **vert profond #244B3F** et **terre cuite #B9654B**. Les neutres chauds restent les surfaces et la typographie : craie #F5F1E8, papier #FFFDFA, pierre #D8CFC1, sable #E9DFD0 et encre brune #352A24. Le gris minéral assombri #66645D est réservé au texte secondaire pour conserver un contraste lisible sur craie et papier.
 
-Les couleurs d'état doivent rester sémantiques et accessibles. Le vert n'est pas la couleur dominante de toute l'interface. Ne jamais utiliser la couleur seule pour transmettre un état.
+Aucune teinte bleue/cobalt/bleu pétrole ne doit apparaître dans les composants de marque, la navigation, les liens ou les accents de l'interface. Les états système (erreur, avertissement, succès) peuvent garder une sémantique accessible, mais doivent être intégrés avec retenue et ne pas introduire une troisième couleur de marque. Ne jamais transmettre un état par la couleur seule. Les contrastes texte/fond doivent être vérifiés, notamment pour les textes en terre cuite : utiliser l'oxyde ou l'encre brune pour les petits textes si nécessaire.
 
 ## 5. Typographie et composition
 - Une sans-serif contemporaine très lisible, avec chiffres tabulaires pour montants, dates et compteurs.
@@ -81,10 +73,13 @@ Durées indicatives : 120–180 ms pour feedback tactile/visuel ; 220–320 ms p
 ## 8. Identité sonore originale
 Créer une petite famille de sons originaux, courts, non musicaux et non folkloriques :
 - tap : clic doux, mat, presque percussif ;
-- sélection : double impulsion légère ;
+- ouverture d'une photo : impulsion courte, plus claire ;
+- notification : trois impulsions ascendantes, discrètes ;
 - accord : deux notes sobres qui se résolvent, sans cliché culturel ;
 - chaîne complète : motif ascendant de trois ou quatre sons brefs ;
 - erreur/refus : signal feutré, distinct mais non agressif.
+
+L'intégration doit couvrir les actions réelles de l'interface (navigation, ouverture d'annonce/photo, notification, progression du SWAP, accord et confirmation finale). Un réglage visible permet de couper/rétablir les sons ; le son ne doit jamais bloquer une action. Vérifier le rendu sur un téléphone Android réel, volume média audible et mode silencieux/Ne pas déranger pris en compte.
 
 Les sons sont désactivables, jamais nécessaires à la compréhension, et ne doivent pas se déclencher en boucle. Pas de musique d'ambiance par défaut. Si une ambiance est ajoutée plus tard, elle sera optionnelle, discrète et originale. Respecter le mode silencieux et les préférences système.
 

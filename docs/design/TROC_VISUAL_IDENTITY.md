@@ -14,14 +14,14 @@ Exclusions non négociables : aucun zellige, aucune mosquée, aucun monument, au
 | Surface | Papier ivoire | #FFFDFA |
 | Surface secondaire | Pierre | #D8CFC1 |
 | Texte principal | Encre végétale | #202720 |
-| Texte secondaire | Gris minéral | #70736A |
+| Texte secondaire | Gris minéral assombri | #66645D |
 | Couleur de marque principale | Vert profond | #244B3F |
 | Accent humain | Argile | #B9654B |
-| Accent secondaire | Bleu urbain | #315A78 |
+| Accent secondaire | Oxyde profond | #934B3B |
 | Surface verte douce | Sauge pâle | #E5EDE7 |
 | Traits et séparateurs | Sable minéral | #E6DED2 |
 
-Le vert profond porte les actions principales et les repères de marque. L'argile sert aux accents, jamais aux longs textes. Le bleu reste rare. Les fonds demeurent lumineux et chauds.
+Le vert profond et la terre cuite sont les deux seules couleurs de marque. Le vert porte les actions principales et les repères de marque ; la terre cuite apporte l'accent humain. L'oxyde profond sert uniquement aux accents lisibles et aux états qui le nécessitent. Aucun bleu, cobalt ou bleu pétrole dans l'interface. Les fonds demeurent lumineux et chauds.
 
 ## Typographie
 
@@ -47,6 +47,10 @@ Le signe existant TrocMark — deux trajectoires qui se répondent et se rejoign
 3. Les prêts gratuits et les prêts contre service restent des parcours distincts.
 4. Les états importants (proposé, accepté, en cours, terminé) doivent être reconnaissables sans dépendre uniquement de la couleur.
 5. Contraste, lisibilité, zones tactiles et adaptation aux petits écrans priment sur l'effet décoratif.
+
+## Règle de validation de la palette
+
+La validation visuelle doit contrôler chaque écran, composant, état, icône, illustration et écran de lancement. Toute occurrence de bleu héritée d'un ancien thème est à supprimer ou à remplacer par un neutre chaud, le vert profond, la terre cuite ou l'oxyde selon le rôle et le contraste. Les textes fins ne doivent pas être posés en terre cuite claire sur fond clair.
 
 ## Portée de cette première livraison
 

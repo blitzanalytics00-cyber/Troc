@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// TROC signature: two complementary exchange routes, in forest green and
-/// fired clay, finished with the two terminal dots from the brand reference.
+/// TROC signature: two interlocking exchange loops in forest green and
+/// fired clay, with the two terminal dots from the approved brand reference.
 class TrocMark extends StatelessWidget {
   const TrocMark({
     super.key,
@@ -10,8 +10,9 @@ class TrocMark extends StatelessWidget {
     this.size = 28,
   });
 
-  /// Primary route. Kept as [color] for compatibility with existing call sites.
+  /// Primary (forest-green) loop. Kept as [color] for call-site compatibility.
   final Color color;
+  /// Secondary (fired-clay) loop.
   final Color secondaryColor;
   final double size;
 
@@ -19,7 +20,10 @@ class TrocMark extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: size,
     height: size,
-    child: CustomPaint(painter: _TrocMarkPainter(color, secondaryColor)),
+    child: CustomPaint(
+      painter: _TrocMarkPainter(color, secondaryColor),
+      isComplex: true,
+    ),
   );
 }
 
@@ -30,31 +34,48 @@ class _TrocMarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    Paint route(Color color) => Paint()
-      ..color = color
+    if (size.isEmpty) return;
+
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * .075
+      ..strokeWidth = w * .145
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    final primary = route(primaryColor);
-    final secondary = route(secondaryColor);
-    final primaryNode = Paint()..color = primaryColor;
-    final secondaryNode = Paint()..color = secondaryColor;
-    final w = size.width;
-    final h = size.height;
+    // The two open loops weave through one another at the centre. Their
+    // separate colour paths remain legible at small app-icon and toolbar sizes.
+    final greenLoop = Path()
+      ..moveTo(w * .16, h * .50)
+      ..cubicTo(w * .16, h * .25, w * .34, h * .13, w * .49, h * .31)
+      ..cubicTo(w * .57, h * .41, w * .57, h * .59, w * .49, h * .69)
+      ..cubicTo(w * .34, h * .87, w * .16, h * .75, w * .16, h * .50);
 
-    final upperRoute = Path()
-      ..moveTo(w * .17, h * .38)
-      ..cubicTo(w * .28, h * .02, w * .72, h * .02, w * .83, h * .38);
-    final lowerRoute = Path()
-      ..moveTo(w * .83, h * .62)
-      ..cubicTo(w * .72, h * .98, w * .28, h * .98, w * .17, h * .62);
+    final clayLoop = Path()
+      ..moveTo(w * .84, h * .50)
+      ..cubicTo(w * .84, h * .25, w * .66, h * .13, w * .51, h * .31)
+      ..cubicTo(w * .43, h * .41, w * .43, h * .59, w * .51, h * .69)
+      ..cubicTo(w * .66, h * .87, w * .84, h * .75, w * .84, h * .50);
 
-    canvas.drawPath(upperRoute, primary);
-    canvas.drawPath(lowerRoute, secondary);
-    canvas.drawCircle(Offset(w * .17, h * .38), w * .085, primaryNode);
-    canvas.drawCircle(Offset(w * .83, h * .62), w * .085, secondaryNode);
+    // Draw the clay loop first so the green crossing reads as the foreground
+    // strand, matching the reference mark's woven exchange motif.
+    stroke.color = secondaryColor;
+    canvas.drawPath(clayLoop, stroke);
+    stroke.color = primaryColor;
+    canvas.drawPath(greenLoop, stroke);
+
+    final nodeRadius = w * .075;
+    canvas.drawCircle(
+      Offset(w * .105, h * .50),
+      nodeRadius,
+      Paint()..color = primaryColor,
+    );
+    canvas.drawCircle(
+      Offset(w * .895, h * .50),
+      nodeRadius,
+      Paint()..color = secondaryColor,
+    );
   }
 
   @override

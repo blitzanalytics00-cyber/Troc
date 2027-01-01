@@ -24,7 +24,21 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     name: Tests, syntax and release integrity
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: troc_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: troc-ci-postgres-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d troc_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,17 +57,35 @@ jobs:
       - name: Run automated tests
         run: npm test
 
-      - name: Run live PostgreSQL integration tests when configured
+      - name: Run PostgreSQL migrations and live integration tests on an isolated database
         env:
-          TROC_TEST_DATABASE_URL: ${{ secrets.TROC_TEST_DATABASE_URL }}
-          TROC_RUNTIME_TEST_DATABASE_URL: ${{ secrets.TROC_RUNTIME_TEST_DATABASE_URL }}
-          PGSSL: 'true'
+          DATABASE_URL: postgresql://postgres:troc-ci-postgres-password@127.0.0.1:5432/troc_test
+          TROC_TEST_DATABASE_URL: postgresql://postgres:troc-ci-postgres-password@127.0.0.1:5432/troc_test
+          TROC_RUNTIME_TEST_DATABASE_URL: postgresql://troc_runtime:troc-ci-runtime-password@127.0.0.1:5432/troc_test
+          PGSSL: 'false'
         run: |
-          if [ -n "$TROC_TEST_DATABASE_URL" ] && [ -n "$TROC_RUNTIME_TEST_DATABASE_URL" ]; then
-            npm run test:postgres
-          else
-            echo "::warning::Both TROC_TEST_DATABASE_URL and TROC_RUNTIME_TEST_DATABASE_URL are required; PostgreSQL live integration tests were skipped."
-          fi
+          npm run postgres:preflight
+          npm run migrate
+          node --input-type=module <<'NODE'
+          import { Pool } from 'pg';
+          import { readFile, readdir } from 'node:fs/promises';
+          const pool = new Pool({ connectionString: process.env.TROC_TEST_DATABASE_URL, max: 1 });
+          try {
+            const files = (await readdir('database/migrations')).filter(name => /^\d{3}_[a-z0-9_]+\.sql$/.test(name));
+            const applied = await pool.query('SELECT count(*)::int AS count FROM troc_schema_migrations');
+            if (applied.rows[0].count !== files.length) {
+              throw new Error(`POSTGRES_MIGRATION_COUNT_MISMATCH: applied=${applied.rows[0].count} local=${files.length}`);
+            }
+            process.stdout.write(`POSTGRES_MIGRATIONS_VERIFIED ${files.length}\n`);
+            await pool.query('CREATE ROLE neondb_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS');
+            await pool.query("CREATE ROLE troc_runtime LOGIN PASSWORD 'troc-ci-runtime-password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS");
+            await pool.query(await readFile('database/operations/postgres-runtime-role.sql', 'utf8'));
+            process.stdout.write('POSTGRES_RUNTIME_ROLE_READY\n');
+          } finally {
+            await pool.end();
+          }
+          NODE
+          npm run test:postgres
 
       - name: Verify release manifest
         run: npm run release:verify

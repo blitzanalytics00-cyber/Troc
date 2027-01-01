@@ -14,8 +14,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "size": 3264,
-      "sha256": "4056a41ce8dd406823d6e857df864aaa85357a4a46951f99e96f0be1491504bb"
+      "size": 4950,
+      "sha256": "31b6ec90bfcb00b3537f2ffbe6d439e3af1170d8cd386607dbbb531f319d443f"
     },
     {
       "path": ".github/workflows/deploy-troc-edge-test.yml",
@@ -294,13 +294,13 @@
     },
     {
       "path": "docs/design/TROC_ART_DIRECTION.md",
-      "size": 10398,
-      "sha256": "15ed1a8edac779f35dc3890ad8ef019feda585460725deec4fee7466c20ed149"
+      "size": 11156,
+      "sha256": "3a071587141761c86c7c5d10bacce7cba7f866dfa3b98f2d7aab353e8ebee50c"
     },
     {
       "path": "docs/design/TROC_VISUAL_IDENTITY.md",
-      "size": 3179,
-      "sha256": "0927d522450c8d7803b4935fe46ae175bfca4050f674f10c19beff2737083aed"
+      "size": 3790,
+      "sha256": "6ca89013c39d678853df5a8dcceb2eba41257953b0501a2c2699dd0a83269fce"
     },
     {
       "path": "docs/EXCHANGE_NEGOTIATION.md",
@@ -484,13 +484,13 @@
     },
     {
       "path": "mobile/android/app/src/main/res/drawable/troc_launcher_icon.xml",
-      "size": 1188,
-      "sha256": "84f87d7b72198a80f6384632a987c59f228cd8cc93a226d43de5f42d68d43439"
+      "size": 1350,
+      "sha256": "2ab8068ab8c192086b4bd53201ada49d66109ee0ea98bcfd865ad296c611dfea"
     },
     {
       "path": "mobile/android/app/src/main/res/drawable/troc_mark_splash.xml",
-      "size": 978,
-      "sha256": "84cc919dc11d91904c7b76b102d432bb4c477836486311d6a0e971328dfe25a4"
+      "size": 1144,
+      "sha256": "6bfc47a0ed4db4da923234892257366fc3f301ea5b8f5d105151dd7bb65ecbbd"
     },
     {
       "path": "mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
@@ -559,8 +559,8 @@
     },
     {
       "path": "mobile/lib/main.dart",
-      "size": 126625,
-      "sha256": "1ba08584c8b4828cefdfd7e01c968998abe53423b16ccf1afde1c8f407839e91"
+      "size": 127501,
+      "sha256": "292259ac729fb2a8a77bba68312264923d01fe12e4296be784de0870babbfc77"
     },
     {
       "path": "mobile/lib/src/api_client.dart",
@@ -569,23 +569,23 @@
     },
     {
       "path": "mobile/lib/src/demo_screen.dart",
-      "size": 42814,
-      "sha256": "36cbe9a34017d2cda6dd6b68dade5918aac2ac96b3e7014d4279837ddea81303"
+      "size": 43230,
+      "sha256": "3f1653b6c587efd384871cb64745f6f69b2fc3d2a88b798cf63aec3d2234b862"
     },
     {
       "path": "mobile/lib/src/troc_mark.dart",
-      "size": 2102,
-      "sha256": "9905debf6072c6108cb0b57432959957fd4e092e33ef9e66246395ff5a85631a"
+      "size": 2719,
+      "sha256": "74d5425117e8707e782d1456a27f025467564cc6b2b2f8aae1948fd51f1c2198"
     },
     {
       "path": "mobile/lib/src/troc_sound.dart",
-      "size": 3663,
-      "sha256": "1750a826fbe03ca9cf7cbd3d67e196eb8e2cd28854a1edf87d55cbdb32575fa3"
+      "size": 4609,
+      "sha256": "434c414071dd5aadef43831ae5083904bdffaee62a8652794443a833f3208535"
     },
     {
       "path": "mobile/lib/src/troc_theme.dart",
-      "size": 7576,
-      "sha256": "e1ac13d8d95b0b63de3a7fdea48898d29230be8a72010fe1b3d1a26e8536ae6d"
+      "size": 7541,
+      "sha256": "961c66885c2b931446518e7d28d42cf4bfc4fac9ac1c4c723c58dd6631f831c3"
     },
     {
       "path": "mobile/pubspec.yaml",
@@ -606,6 +606,11 @@
       "path": "mobile/test/demo_screen_test.dart",
       "size": 2301,
       "sha256": "fbac1a01b7270282c3a0ab76ff20cb2a35084b031cbf58cf20142e76de8609b2"
+    },
+    {
+      "path": "mobile/test/sound_setting_test.dart",
+      "size": 2348,
+      "sha256": "2c4133c2b2416e8acde0c2e4b29947918f293b1b57df4cae72be721dd6578046"
     },
     {
       "path": "package.json",
@@ -834,8 +839,8 @@
     },
     {
       "path": "src/repositories/postgres-exchange-messaging.js",
-      "size": 9024,
-      "sha256": "c213b60832bd66d2b9c0b9faa0ad58cbc633a79c85e1e099956e4d7cfd07f088"
+      "size": 9056,
+      "sha256": "51b866a739e402a7dc66f789e889f7814c2c266b9202b0562c98b84bdc2a26c2"
     },
     {
       "path": "src/repositories/postgres-exchange-workflow.js",
@@ -854,8 +859,8 @@
     },
     {
       "path": "src/repositories/postgres-loan-workflow.js",
-      "size": 10954,
-      "sha256": "9fec99c4d75f4dae7fe5dad686080527e41c997e5aec8d69d2684058adaa9963"
+      "size": 11367,
+      "sha256": "1446b0647918e67bcdefa526a31ec8d58774ac983d6ab2c92fa315af8b428330"
     },
     {
       "path": "src/repositories/postgres-notification-inbox.js",
@@ -1359,8 +1364,8 @@
     },
     {
       "path": "tests/postgres-live.integration.test.mjs",
-      "size": 36973,
-      "sha256": "96f47ec7a789286f23f311b1f0c10fe84cdebf5a4babe6a06373acb00b6f2ee8"
+      "size": 36892,
+      "sha256": "80966aa0e94a97a42f80e2919ecf7b0d65ec7aa62d54e0ed97e25c38a8f7f8ae"
     },
     {
       "path": "tests/postgres-loan-workflow-contract.test.mjs",
@@ -1414,8 +1419,8 @@
     },
     {
       "path": "tests/release-version-contract.test.mjs",
-      "size": 1224,
-      "sha256": "4efb909ec0fe38f6a7bdbcbab160dac4009fb7647125dcf6c9c77b9a422a42e4"
+      "size": 1235,
+      "sha256": "1f9b28dd8613204017c379c1bdd9e80bc77fd7f7613a4b1f20c4721d8a6c733f"
     },
     {
       "path": "tests/scheduled-tasks.test.mjs",
