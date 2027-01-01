@@ -16,7 +16,7 @@ test('release version is aligned across API package and Flutter client', async (
 test('PostgreSQL live migration expectation matches the current numbered migration set', async () => {
   const liveTest = await readFile(resolve(root, 'tests/postgres-live.integration.test.mjs'), 'utf8');
   const migrationRunnerTest = await readFile(resolve(root, 'tests/migration-runner.test.mjs'), 'utf8');
-  assert.match(liveTest, /every repository migration is recorded in the local migration inventory/);
+  assert.match(liveTest, /current migration inventory includes the favorites schema/);
   assert.match(liveTest, /migrationFiles\.includes\('040_listing_favorites\.sql'\)/);
   assert.match(migrationRunnerTest, /files\.length >= 9/);
 });
