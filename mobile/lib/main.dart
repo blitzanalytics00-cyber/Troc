@@ -508,6 +508,65 @@ class _HomeScreenState extends State<HomeScreen> {
     },
   );
 
+  void _loadSavedSearches({bool rebuild = true}) {
+    final future = widget.api.savedSearches();
+    if (rebuild && mounted) { setState(() => _savedSearches = future); } else { _savedSearches = future; }
+  }
+
+  Future<void> _saveCurrentSearch() async {
+    final defaultName = _city.text.trim().isNotEmpty ? 'À ' + _city.text.trim() : (_category.text.trim().isNotEmpty ? _category.text.trim() : 'Ma recherche');
+    final nameController = TextEditingController(text: defaultName);
+    final name = await showDialog<String>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Enregistrer cette recherche'),
+      content: TextField(controller: nameController, autofocus: true, maxLength: 80, decoration: const InputDecoration(labelText: 'Nom de la recherche')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Annuler')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, nameController.text.trim()), child: const Text('Enregistrer')),
+      ],
+    ));
+    nameController.dispose();
+    if (name == null) return;
+    try {
+      await widget.api.createSavedSearch(name: name, city: _city.text, category: _category.text, listingMode: _listingModeFilter);
+      _loadSavedSearches();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Recherche enregistrée. Vous serez alerté des nouvelles annonces correspondantes.')));
+    } on TrocApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message == 'INVALID_SAVED_SEARCH' ? 'Ajoutez au moins un critère de recherche.' : 'Impossible d’enregistrer cette recherche.')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Recherches sauvegardées indisponibles.')));
+    }
+  }
+
+  Widget _savedSearchResults() => FutureBuilder<List<Map<String, dynamic>>>(
+    future: _savedSearches,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()));
+      if (snapshot.hasError) return const ListTile(leading: Icon(Icons.cloud_off), title: Text('Recherches sauvegardées indisponibles'));
+      final items = snapshot.data ?? [];
+      if (items.isEmpty) return const ListTile(leading: Icon(Icons.search), title: Text('Aucune recherche sauvegardée'), subtitle: Text('Enregistrez une recherche depuis Découvrir pour recevoir des alertes.'));
+      return Column(children: items.map((item) {
+        final id = item['id']?.toString() ?? '';
+        final active = item['isActive'] == true;
+        final criteria = [item['city'], item['category'], item['listingType'], item['listingMode']].where((value) => value != null && value.toString().isNotEmpty).join(' · ');
+        return Card(child: ListTile(
+          leading: const Icon(Icons.notifications_active_outlined),
+          title: Text(item['name']?.toString() ?? 'Recherche'),
+          subtitle: Text(criteria),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Switch(value: active, onChanged: id.isEmpty ? null : (value) async {
+              try { await widget.api.setSavedSearchActive(id, value); _loadSavedSearches(); }
+              catch (_) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Impossible de modifier cette alerte.'))); }
+            }),
+            IconButton(tooltip: 'Supprimer la recherche', onPressed: id.isEmpty ? null : () async {
+              try { await widget.api.deleteSavedSearch(id); _loadSavedSearches(); }
+              catch (_) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Impossible de supprimer cette recherche.'))); }
+            }, icon: const Icon(Icons.delete_outline)),
+          ]),
+        ));
+      }).toList());
+    },
+  );
+
   void _loadFavorites({bool rebuild = true}) {
     final future = widget.api.myFavorites();
     if (rebuild && mounted) { setState(() => _favorites = future); } else { _favorites = future; }
