@@ -23,6 +23,8 @@ export function createMemoryRepository(seed = {}) {
           (search.category && !listing.category.toLowerCase().includes(search.category.toLowerCase())) ||
           (search.listingType && search.listingType !== listing.listingType) ||
           (search.listingMode && search.listingMode !== listing.listingMode)) continue;
+      if ([...notificationInbox.values()].some(item => item.eventType === 'SAVED_SEARCH_MATCH' &&
+          item.payload?.savedSearchId === search.id && item.payload?.listingId === listing.id)) continue;
       let nextId = 1; while (notificationInbox.has(String(nextId))) nextId++;
       const id = String(nextId);
       notificationInbox.set(id, { id, userId:search.userId, eventType:'SAVED_SEARCH_MATCH',
