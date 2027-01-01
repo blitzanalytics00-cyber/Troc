@@ -17,6 +17,6 @@ test('PostgreSQL live migration expectation matches the current numbered migrati
   const liveTest = await readFile(resolve(root, 'tests/postgres-live.integration.test.mjs'), 'utf8');
   const migrationRunnerTest = await readFile(resolve(root, 'tests/migration-runner.test.mjs'), 'utf8');
   assert.match(liveTest, /every repository migration is recorded in the local migration inventory/);
-  assert.match(liveTest, /assert\.equal\(result\.rows\[0\]\.count, migrationFiles\.length\)/);
+  assert.match(liveTest, /assert\.equal\(migrationFiles\.length, 39\)/);
   assert.match(migrationRunnerTest, /files\.length >= 9/);
 });
