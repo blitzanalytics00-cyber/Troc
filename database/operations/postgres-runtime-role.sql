@@ -49,6 +49,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
   notification_preferences,
   professional_accounts,
   profiles,
+  saved_listing_searches,
   swap_listing_embeddings,
   swap_member_feedback,
   user_blocks,
@@ -98,6 +99,7 @@ REVOKE EXECUTE ON FUNCTION troc_release_exchange_listing_claim() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION troc_release_terminal_exchange_claims() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION troc_revoke_sessions_for_inactive_account() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION troc_validate_exchange_listing_assignment() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION enqueue_saved_search_listing_alerts() FROM PUBLIC;
 
 -- Future tables receive no automatic runtime privileges: explicitly
 -- remove earlier defaults as well as avoiding any new table grants.
