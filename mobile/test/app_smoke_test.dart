@@ -45,7 +45,7 @@ void main() {
     );
     await tester.drag(find.byType(ListView).first, const Offset(0, 1800));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Découvrir SWAP'));
+    await tester.tap(find.text('SWAP').last);
     await tester.pumpAndSettle();
     expect(find.text('Découvrir SWAP'), findsOneWidget);
     expect(find.textContaining('Maximum : 4 participants, initiateur compris.'), findsOneWidget);
@@ -141,5 +141,85 @@ void main() {
     await tester.tap(find.text('Terminer'));
     await tester.pumpAndSettle();
     expect(find.text('Parcours terminé'), findsOneWidget);
+  });
+
+  testWidgets('searches and filters fictional listings in the demo', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: ApiSetupScreen(requireConfiguredApi: true)));
+    await tester.tap(find.text('Découvrir la démonstration'));
+    await tester.pumpAndSettle();
+
+    final search = find.byKey(const ValueKey('demo-search-field'));
+    expect(search, findsOneWidget);
+    Future<void> showText(String value) async {
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text(value),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text(value), findsOneWidget);
+    }
+    Future<void> backToSearchAndFilters() async {
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, 1200));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(search);
+    await tester.enterText(search, 'velo');
+    await tester.pumpAndSettle();
+    await showText('1 résultat(s)');
+    await showText('Vélo urbain');
+    expect(find.text('Machine à café'), findsNothing);
+
+    await backToSearchAndFilters();
+    await tester.tap(search);
+    await tester.enterText(search, 'annonce inexistante');
+    await tester.pumpAndSettle();
+    await showText('0 résultat(s)');
+    await showText('Aucune annonce ne correspond à cette recherche.');
+
+    await backToSearchAndFilters();
+    await tester.ensureVisible(search);
+    await tester.tap(search);
+    await tester.enterText(search, '');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await backToSearchAndFilters();
+    await showText('Objets');
+    await tester.tap(find.text('Objets'));
+    await tester.pumpAndSettle();
+    await showText('2 résultat(s)');
+    await showText('Vélo urbain');
+    await showText('Machine à café');
+    expect(find.text('Caftan marocain brodé'), findsNothing);
+
+    await backToSearchAndFilters();
+    await showText('Mode');
+    await tester.tap(find.text('Mode'));
+    await tester.pumpAndSettle();
+    await showText('1 résultat(s)');
+    await showText('Caftan marocain brodé');
+    expect(find.text('Vélo urbain'), findsNothing);
+
+    await backToSearchAndFilters();
+    await showText('Services');
+    await tester.tap(find.text('Services'));
+    await tester.pumpAndSettle();
+    await showText('1 résultat(s)');
+    await showText('Cours de guitare');
+    expect(find.text('Caftan marocain brodé'), findsNothing);
+
+    await backToSearchAndFilters();
+    await showText('Tout');
+    await tester.tap(find.text('Tout'));
+    await tester.pumpAndSettle();
+    await showText('4 résultat(s)');
+    await showText('Vélo urbain');
+    await showText('Machine à café');
+    expect(find.text('Cours de guitare'), findsOneWidget);
+    expect(find.text('Caftan marocain brodé'), findsOneWidget);
   });
 }

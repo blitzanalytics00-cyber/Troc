@@ -13,6 +13,8 @@ class TrocDemoScreen extends StatefulWidget {
 
 class _TrocDemoScreenState extends State<TrocDemoScreen> {
   int _tab = 0;
+  String _searchQuery = '';
+  String _selectedCategory = 'Tout';
   bool _soundEnabled = TrocSound.enabled;
   static const _ink = TrocPalette.ink;
   static const _muted = TrocPalette.muted;
@@ -27,6 +29,16 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
     ('Cours de guitare', 'Services', 'Casablanca', 'Cherche aide photo', Icons.music_note, Color(0xFFE9DFD0), Color(0xFF244B3F), 'https://images.unsplash.com/photo-1659384014880-18af9a1aaaeb?auto=format&fit=crop&w=480&q=82'),
     ('Caftan marocain brodé', 'Mode & tradition', 'Fès', 'Cherche un prêt ou un échange', Icons.checkroom, Color(0xFFF0E5E2), Color(0xFF8B4D45), 'https://images.pexels.com/photos/33846700/pexels-photo-33846700.jpeg?cs=srgb&dl=pexels-abdelilah-hibat-allah-1652683667-33846700.jpg&fm=jpg'),
   ];
+
+  static String _searchKey(String value) => value
+      .toLowerCase()
+      .replaceAll(RegExp('[àáâãäå]'), 'a')
+      .replaceAll(RegExp('[èéêë]'), 'e')
+      .replaceAll(RegExp('[ìíîï]'), 'i')
+      .replaceAll(RegExp('[òóôõö]'), 'o')
+      .replaceAll(RegExp('[ùúûü]'), 'u')
+      .replaceAll('ç', 'c')
+      .replaceAll('œ', 'oe');
 
   @override
   Widget build(BuildContext context) {
@@ -128,99 +140,155 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
     const Text('APERÇU INTERACTIF · DONNÉES FICTIVES', style: TextStyle(fontSize: 9, letterSpacing: 1, color: _muted, fontWeight: FontWeight.w700)),
   ]);
 
-  Widget _discover() => _page([
-    const Text('DÉMONSTRATION — données fictives, aucune opération réelle', style: TextStyle(fontSize: 9, color: _muted, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 8),
-    const Text('Bonjour Leïla', style: TextStyle(fontSize: 13, color: _muted)),
-    const Text('Les bonnes choses\ntrouvent une nouvelle vie.', style: TextStyle(fontSize: 27, height: 1.08, color: _ink, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 12),
-    Container(
-      padding: const EdgeInsets.fromLTRB(20, 21, 20, 20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF315E4F), Color(0xFF183C32)],
+  Widget _discover() {
+    final visibleListings = _listings.where((item) {
+      final query = _searchKey(_searchQuery.trim());
+      final matchesSearch = query.isEmpty ||
+          _searchKey(item.$1).contains(query) ||
+          _searchKey(item.$2).contains(query) ||
+          _searchKey(item.$3).contains(query) ||
+          _searchKey(item.$4).contains(query);
+      final matchesCategory = switch (_selectedCategory) {
+        'Objets' => item.$2 != 'Services' && item.$2 != 'Mode & tradition',
+        'Services' => item.$2 == 'Services',
+        'Mode' => item.$2 == 'Mode & tradition',
+        _ => true,
+      };
+      return matchesSearch && matchesCategory;
+    }).toList();
+
+    return _page([
+      const Text('DÉMONSTRATION — données fictives, aucune opération réelle', style: TextStyle(fontSize: 9, color: _muted, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 8),
+      const Text('Bonjour Leïla', style: TextStyle(fontSize: 13, color: _muted)),
+      const Text('Et si vos objets\navaient une autre histoire ?', style: TextStyle(fontSize: 28, height: 1.08, color: _ink, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+      const SizedBox(height: 14),
+      Container(
+        padding: const EdgeInsets.fromLTRB(19, 20, 19, 19),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF244B3F), Color(0xFF17372F)]),
+          borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: Colors.white.withValues(alpha: .12)),
+          boxShadow: const [BoxShadow(color: Color(0x24352A24), blurRadius: 22, offset: Offset(0, 10))],
         ),
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: Colors.white.withValues(alpha: .13)),
-        boxShadow: const [
-          BoxShadow(color: Color(0x24352A24), blurRadius: 24, offset: Offset(0, 12)),
-        ],
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(30)),
+              child: const Text('L’ÉCHANGE AUTREMENT', style: TextStyle(color: TrocPalette.stone, fontSize: 8, letterSpacing: 1, fontWeight: FontWeight.w900)),
+            ),
+            const Spacer(),
+            const TrocMark(size: 27),
+          ]),
+          const SizedBox(height: 13),
+          const Text('Ce que vous avez\npeut manquer à quelqu’un.', style: TextStyle(color: Colors.white, fontSize: 24, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.5)),
+          const SizedBox(height: 8),
+          Text('Objets, savoir-faire et belles trouvailles se rencontrent près de chez vous.', style: TextStyle(color: Colors.white.withValues(alpha: .82), fontSize: 11, height: 1.45)),
+          const SizedBox(height: 14),
+          SizedBox(width: double.infinity, child: FilledButton.icon(
+            onPressed: () => setState(() => _tab = 1),
+            style: FilledButton.styleFrom(backgroundColor: TrocPalette.stone, foregroundColor: _ink, padding: const EdgeInsets.symmetric(vertical: 13)),
+            icon: const Icon(Icons.hub_outlined, size: 18),
+            label: const Text('Explorer les possibilités SWAP'),
+          )),
+        ]),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('LA COMMUNAUTÉ TROC', style: TextStyle(color: TrocPalette.stone, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 9),
-        const Text('Ce que vous avez\nest peut-être ce\nqui manque à l’autre.', style: TextStyle(color: Colors.white, fontSize: 25, height: 1.06, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 8),
-        Text('Découvrez les objets, les personnes et les envies qui peuvent se rencontrer.', style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 11, height: 1.45)),
-        const SizedBox(height: 12),
-        SizedBox(width: double.infinity, child: FilledButton(
-          onPressed: () => setState(() => _tab = 1),
-          style: FilledButton.styleFrom(backgroundColor: TrocPalette.stone, foregroundColor: _ink),
-          child: const Text('Découvrir SWAP'),
+      const SizedBox(height: 17),
+      TextField(
+        key: const ValueKey('demo-search-field'),
+        onChanged: (value) => setState(() => _searchQuery = value),
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: 'Que souhaitez-vous trouver ?',
+          prefixIcon: const Icon(Icons.search_rounded),
+          suffixIcon: _searchQuery.isEmpty
+              ? const Icon(Icons.tune_rounded)
+              : IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => setState(() => _searchQuery = '')),
+          filled: true,
+          fillColor: TrocPalette.paper,
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: _line)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: _line)),
+        ),
+      ),
+      const SizedBox(height: 14),
+      const Text('Explorer par univers', style: TextStyle(color: _ink, fontSize: 15, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 8),
+      Wrap(spacing: 7, runSpacing: 7, children: [
+        for (final category in ['Tout', 'Objets', 'Services', 'Mode'])
+          ChoiceChip(
+            label: Text(category),
+            selected: _selectedCategory == category,
+            onSelected: (_) => setState(() => _selectedCategory = category),
+            selectedColor: TrocPalette.forestSoft,
+            backgroundColor: TrocPalette.paper,
+            side: BorderSide(color: _selectedCategory == category ? TrocPalette.forest : _line),
+            labelStyle: TextStyle(color: _selectedCategory == category ? TrocPalette.forest : _muted, fontSize: 11, fontWeight: FontWeight.w800),
+          ),
+      ]),
+      const SizedBox(height: 16),
+      Row(children: [
+        _demoMetric('248', 'membres'),
+        const SizedBox(width: 8),
+        _demoMetric('96', 'annonces'),
+        const SizedBox(width: 8),
+        _demoMetric('37', 'échanges'),
+      ]),
+      const SizedBox(height: 20),
+      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        const Expanded(child: Text('Annonces à découvrir', style: TextStyle(fontSize: 19, color: _ink, fontWeight: FontWeight.w900))),
+        Text('${visibleListings.length} résultat(s)', style: const TextStyle(fontSize: 10, color: _muted, fontWeight: FontWeight.w700)),
+      ]),
+      const SizedBox(height: 9),
+      if (visibleListings.isEmpty)
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: TrocPalette.paper, borderRadius: BorderRadius.circular(17), border: Border.all(color: _line)),
+          child: const Text('Aucune annonce ne correspond à cette recherche.', style: TextStyle(color: _muted, fontSize: 12)),
+        )
+      else
+        ...visibleListings.map((item) => _ListingTile(
+          title: item.$1, category: item.$2, city: item.$3, wanted: item.$4,
+          icon: item.$5, background: item.$6, foreground: item.$7, imageUrl: item.$8,
+          onTap: () {
+            if (_soundEnabled) TrocSound.play(TrocSoundCue.tap);
+            _showInfo(item.$1, 'Annonce fictive de démonstration. Profil du membre, état du bien et besoin recherché. Vous pouvez ensuite explorer une proposition SWAP.');
+          },
+          onImageTap: () {
+            if (_soundEnabled) TrocSound.play(TrocSoundCue.imageTap);
+            _showListingPhoto(item.$1, item.$8);
+          },
         )),
-      ]),
-    ),
-    const SizedBox(height: 20),
-    Row(children: [
-      _demoMetric('248', 'membres'),
-      const SizedBox(width: 8),
-      _demoMetric('96', 'annonces'),
-      const SizedBox(width: 8),
-      _demoMetric('37', 'échanges'),
-    ]),
-    const SizedBox(height: 21),
-    const Text('Ils font vivre TROC', style: TextStyle(fontSize: 19, color: _ink, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 10),
-    ...[
-      ('LE', 'Leïla Amrani', 'Casablanca', 'Photographie · couture'),
-      ('SA', 'Samira Bennani', 'Casablanca', 'Mobilité · lecture'),
-      ('YA', 'Yassine Tazi', 'Marrakech', 'Informatique · musique'),
-      ('ME', 'Mehdi Alaoui', 'Rabat', 'Musique · transmission'),
-      ('SL', 'Salma Idrissi', 'Fès', 'Artisanat · mode'),
-      ('NA', 'Nabil Rami', 'Rabat', 'Maison · cuisine'),
-    ].map((p) => Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: TrocPalette.paper,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: _line),
-        boxShadow: const [BoxShadow(color: Color(0x0C352A24), blurRadius: 12, offset: Offset(0, 4))],
-      ),
-      child: Row(children: [
-        CircleAvatar(radius: 21, backgroundColor: _teal, child: Text(p.$1, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900))),
-        const SizedBox(width: 10),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(p.$2, style: const TextStyle(color: _ink, fontSize: 12, fontWeight: FontWeight.w900)),
-          Text(p.$3 + ' · ' + p.$4, style: const TextStyle(color: _muted, fontSize: 9)),
-        ])),
-        const Text('PROFIL DÉMO', style: TextStyle(color: _coral, fontSize: 8, fontWeight: FontWeight.w900)),
-      ]),
-    )),
-    const SizedBox(height: 13),
-    Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-      const Expanded(child: Text('Annonces à découvrir', style: TextStyle(fontSize: 19, color: _ink, fontWeight: FontWeight.w900))),
-      TextButton(onPressed: () => setState(() => _tab = 0), child: const Text('Voir tout')),
-    ]),
-    const SizedBox(height: 8),
-    ..._listings.map((item) => _ListingTile(
-      title: item.$1, category: item.$2, city: item.$3, wanted: item.$4,
-      icon: item.$5, background: item.$6, foreground: item.$7, imageUrl: item.$8,
-      onTap: () {
-        if (_soundEnabled) TrocSound.play(TrocSoundCue.tap);
-        _showInfo(item.$1, 'Annonce fictive de démonstration. Profil du membre, état du bien et besoin recherché. Vous pouvez ensuite explorer une proposition SWAP.');
-      },
-      onImageTap: () {
-        if (_soundEnabled) TrocSound.play(TrocSoundCue.imageTap);
-        _showListingPhoto(item.$1, item.$8);
-      },
-    )),
-    const Text('Les annonces présentées sont des exemples de démonstration.', style: TextStyle(color: _muted, fontSize: 10, height: 1.4)),
-    const SizedBox(height: 4),
-    const Text('Photographies : Unsplash et Pexels (illustrations de démonstration).', style: TextStyle(color: _muted, fontSize: 9, height: 1.35)),
-  ]);
+      const Text('Les annonces présentées sont des exemples de démonstration.', style: TextStyle(color: _muted, fontSize: 10, height: 1.4)),
+      const SizedBox(height: 18),
+      const Text('Ils font vivre TROC', style: TextStyle(fontSize: 19, color: _ink, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 10),
+      ...[
+        ('LE', 'Leïla Amrani', 'Casablanca', 'Photographie · couture'),
+        ('SA', 'Samira Bennani', 'Casablanca', 'Mobilité · lecture'),
+        ('YA', 'Yassine Tazi', 'Marrakech', 'Informatique · musique'),
+        ('ME', 'Mehdi Alaoui', 'Rabat', 'Musique · transmission'),
+        ('SL', 'Salma Idrissi', 'Fès', 'Artisanat · mode'),
+        ('NA', 'Nabil Rami', 'Rabat', 'Maison · cuisine'),
+      ].map((p) => Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(11),
+        decoration: BoxDecoration(color: TrocPalette.paper, borderRadius: BorderRadius.circular(17), border: Border.all(color: _line), boxShadow: const [BoxShadow(color: Color(0x0C352A24), blurRadius: 12, offset: Offset(0, 4))]),
+        child: Row(children: [
+          CircleAvatar(radius: 21, backgroundColor: _teal, child: Text(p.$1, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900))),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(p.$2, style: const TextStyle(color: _ink, fontSize: 12, fontWeight: FontWeight.w900)),
+            Text(p.$3 + ' · ' + p.$4, style: const TextStyle(color: _muted, fontSize: 9)),
+          ])),
+          const Text('PROFIL DÉMO', style: TextStyle(color: _coral, fontSize: 8, fontWeight: FontWeight.w900)),
+        ]),
+      )),
+      const SizedBox(height: 4),
+      const Text('Photographies : Unsplash et Pexels (illustrations de démonstration).', style: TextStyle(color: _muted, fontSize: 9, height: 1.35)),
+    ]);
+  }
 
   Widget _demoMetric(String value, String label) => Expanded(child: Container(
     padding: const EdgeInsets.symmetric(vertical: 12),
