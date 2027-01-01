@@ -240,6 +240,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  int _space = 0;
   int _tab = 0;
   bool _soundEnabled = TrocSound.enabled;
   Future<List<dynamic>>? _exchanges;
@@ -581,7 +582,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _refresh() async {
-    if (_tab == 0) {
+    if (_space == 1) {
+      _loadFavorites();
+      await _favorites;
+    } else if (_tab == 0) {
       setState(() => _listings = widget.api.searchListings(city: _city.text, category: _category.text, listingMode: _listingModeFilter.isEmpty ? null : _listingModeFilter));
       await _listings;
     } else if (_tab == 1) {
@@ -1798,43 +1802,81 @@ class _HomeScreenState extends State<HomeScreen> {
     ]),
     body: RefreshIndicator(onRefresh: _refresh, child: ListView(padding: const EdgeInsets.all(20), children: [
       Text('Bienvenue', style: Theme.of(context).textTheme.headlineMedium), Text(widget.email), const SizedBox(height: 20),
-      if (_tab == 0) ...[
+      if (_space == 3) ...[
+        Text('Votre activité', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 10),
+        Wrap(spacing: 7, runSpacing: 7, children: [
+          for (final entry in const [(1, 'Échanges', Icons.handshake_outlined), (3, 'Prêts contre service', Icons.handshake), (4, 'Prêts gratuits', Icons.inventory_outlined), (5, 'Dons', Icons.volunteer_activism_outlined), (6, 'Alertes', Icons.notifications_outlined), (7, 'Suggestions', Icons.auto_awesome)])
+            ChoiceChip(label: Text(entry.$2), avatar: Icon(entry.$3, size: 17), selected: _tab == entry.$1, onSelected: (_) { setState(() => _tab = entry.$1); if (_soundEnabled) TrocSound.play(TrocSoundCue.tap); if (entry.$1 == 6) _loadNotifications(); if (entry.$1 == 7) _loadSwapMatches(); }),
+        ]),
+        const SizedBox(height: 14),
+      ],
+      if (_space == 1) ...[
+        Text('Mes favoris', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        FutureBuilder<List<Map<String, dynamic>>>(future: _favorites, builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()));
+          if (snapshot.hasError) return const ListTile(leading: Icon(Icons.cloud_off), title: Text('Favoris indisponibles'), subtitle: Text('Tirez vers le bas pour réessayer.'));
+          final items = snapshot.data ?? [];
+          if (items.isEmpty) return const Card(child: ListTile(leading: Icon(Icons.favorite_border), title: Text('Aucun favori pour le moment'), subtitle: Text('Enregistrez une annonce depuis Découvrir.')));
+          return Column(children: items.map((item) => Card(child: ListTile(leading: const Icon(Icons.favorite), title: Text(item['title']?.toString() ?? 'Annonce'), subtitle: Text('${item['category'] ?? ''} · ${item['city'] ?? ''}'), trailing: IconButton(tooltip: 'Retirer des favoris', onPressed: () => _toggleFavorite(item), icon: const Icon(Icons.favorite)), onTap: () => _showListing(item)))).toList());
+        }),
+      ] else if (_tab == 0 && _space == 0) ...[
         Row(children: [Expanded(child: Text('Trouver un échange', style: Theme.of(context).textTheme.titleLarge)), OutlinedButton.icon(onPressed: _chooseCircularExchangeSize, icon: const Icon(Icons.hub_outlined), label: const Text('Créer un échange circulaire (3 à 4)'))]), const SizedBox(height: 12),
         TextField(controller: _city, textInputAction: TextInputAction.search, decoration: const InputDecoration(labelText: 'Ville', hintText: 'Ex. Casablanca', prefixIcon: Icon(Icons.location_city), border: OutlineInputBorder()), onSubmitted: (_) => _loadListings()),
         const SizedBox(height: 8), TextField(controller: _category, textInputAction: TextInputAction.search, decoration: const InputDecoration(labelText: 'Catégorie', prefixIcon: Icon(Icons.category_outlined), border: OutlineInputBorder()), onSubmitted: (_) => _loadListings()),
         const SizedBox(height: 8), DropdownButtonFormField<String>(value: _listingModeFilter, decoration: const InputDecoration(labelText: 'Mode', border: OutlineInputBorder()), items: const [DropdownMenuItem(value: '', child: Text('Tous les modes')), DropdownMenuItem(value: 'EXCHANGE', child: Text('Échange')), DropdownMenuItem(value: 'DONATION', child: Text('Don gratuit')), DropdownMenuItem(value: 'LOAN_FOR_SERVICE', child: Text('Prêt contre service')), DropdownMenuItem(value: 'LOAN_FREE', child: Text('Prêt gratuit'))], onChanged: (value) { setState(() => _listingModeFilter = value ?? ''); _loadListings(); }),
         const SizedBox(height: 8), Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: _loadListings, icon: const Icon(Icons.search), label: const Text('Rechercher'))),
         const SizedBox(height: 12), _listingResults(),
-      ] else if (_tab == 1) ...[
+      ] else if (_tab == 1 && _space == 3) ...[
         Text('Mes échanges', style: Theme.of(context).textTheme.titleLarge), const SizedBox(height: 8), _exchangeResults(),
-      ] else if (_tab == 2) ...[
+      ] else if (_tab == 2 && _space == 4) ...[
         Row(children: [Expanded(child: Text('Mes annonces', style: Theme.of(context).textTheme.titleLarge)), FilledButton.icon(onPressed: _publishListing, icon: const Icon(Icons.add), label: const Text('Publier'))]),
         const SizedBox(height: 8), _myListingResults(),
-      ] else if (_tab == 3) ...[
+      ] else if (_tab == 3 && _space == 3) ...[
         Text('Mes prêts contre service', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         const Text('Le prêt est gratuit en argent : l’emprunteur s’engage à rendre l’objet et à réaliser le service convenu. TROC met les membres en relation, sans garantir l’exécution matérielle.'),
         const SizedBox(height: 8), _loanResults(),
-      ] else if (_tab == 4) ...[
+      ] else if (_tab == 4 && _space == 3) ...[
         Text('Mes prêts gratuits' , style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         const Text('Prêt temporaire sans argent ni service en contrepartie. Le retour du même bien est la seule obligation.'),
         const SizedBox(height: 8), _freeLoanResults(),
-      ] else if (_tab == 5) ...[
+      ] else if (_tab == 5 && _space == 3) ...[
         Text('Mes dons gratuits', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         const Text('Un don est entièrement gratuit : le bénéficiaire ne doit aucun service, argent ou retour au donateur.'),
         const SizedBox(height: 8), _donationResults(),
-      ] else if (_tab == 6) ...[
+      ] else if (_tab == 6 && _space == 3) ...[
         Row(children: [Expanded(child: Text('Notifications', style: Theme.of(context).textTheme.titleLarge)), if (_unreadNotifications > 0) Chip(label: Text('$_unreadNotifications non lue(s)'))]),
         Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: _unreadNotifications == 0 ? null : _markAllNotificationsRead, icon: const Icon(Icons.done_all), label: const Text('Tout marquer comme lu'))),
         _notificationResults(),
-      ] else ...[
+      ] else if (_tab == 7 && _space == 3) ...[
         Row(children: [Expanded(child: Text('Suggestions intelligentes', style: Theme.of(context).textTheme.titleLarge)), IconButton(onPressed: _loadSwapMatches, icon: const Icon(Icons.refresh))]),
         const Text('TROC recherche des échanges directs et des chaînes de 3 à 4 participants. Les suggestions ne valent jamais accord : chacun décide librement.'),
         const SizedBox(height: 12), _swapMatchResults(),
       ],
     ])),
-    bottomNavigationBar: NavigationBar(selectedIndex: _tab, onDestinationSelected: (value) { if (value == _tab) return; setState(() => _tab = value); if (_soundEnabled) TrocSound.play(TrocSoundCue.tap); if (value == 6) _loadNotifications(); if (value == 7) _loadSwapMatches(); }, destinations: [const NavigationDestination(icon: Icon(Icons.search), label: 'Annonces'), const NavigationDestination(icon: Icon(Icons.handshake_outlined), label: 'Mes échanges'), const NavigationDestination(icon: Icon(Icons.inventory_2_outlined), label: 'Mes annonces'), const NavigationDestination(icon: Icon(Icons.handshake), label: 'Mes prêts'), const NavigationDestination(icon: Icon(Icons.inventory_outlined), label: 'Prêts gratuits'), const NavigationDestination(icon: Icon(Icons.volunteer_activism_outlined), label: 'Mes dons'), NavigationDestination(icon: Badge(isLabelVisible: _unreadNotifications > 0, label: Text('$_unreadNotifications'), child: const Icon(Icons.notifications_outlined)), label: 'Alertes'), const NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'Suggestions')]),
+    bottomNavigationBar: NavigationBar(selectedIndex: _space, onDestinationSelected: (value) {
+      if (_space == value) return;
+      if (value == 2) { _publishListing(); return; }
+      setState(() {
+        _space = value;
+        if (value == 0) _tab = 0;
+        if (value == 1) _loadFavorites(rebuild: false);
+        if (value == 3 && ![1, 3, 4, 5, 6, 7].contains(_tab)) _tab = 1;
+        if (value == 4) _tab = 2;
+      });
+      if (_soundEnabled) TrocSound.play(TrocSoundCue.tap);
+      if (value == 3 && _tab == 6) _loadNotifications();
+      if (value == 3 && _tab == 7) _loadSwapMatches();
+    }, destinations: [
+      const NavigationDestination(icon: Icon(Icons.search), label: 'Découvrir'),
+      const NavigationDestination(icon: Icon(Icons.favorite_border), label: 'Favoris'),
+      const NavigationDestination(icon: Icon(Icons.add_circle_outline), label: 'Publier'),
+      NavigationDestination(icon: Badge(isLabelVisible: _unreadNotifications > 0, label: Text('$_unreadNotifications'), child: const Icon(Icons.bolt_outlined)), label: 'Activité'),
+      const NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profil'),
+    ]),
   );
 }
