@@ -142,4 +142,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Parcours terminé'), findsOneWidget);
   });
+
+  testWidgets('searches and filters fictional listings in the demo', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: ApiSetupScreen(requireConfiguredApi: true)));
+    await tester.tap(find.text('Découvrir la démonstration'));
+    await tester.pumpAndSettle();
+
+    final search = find.byType(TextField).first;
+    await tester.enterText(search, 'vélo');
+    await tester.pumpAndSettle();
+    expect(find.text('1 résultat(s)'), findsOneWidget);
+    expect(find.text('Vélo urbain'), findsOneWidget);
+    expect(find.text('Machine à café'), findsNothing);
+
+    await tester.enterText(search, 'annonce inexistante');
+    await tester.pumpAndSettle();
+    expect(find.text('0 résultat(s)'), findsOneWidget);
+    expect(find.text('Aucune annonce ne correspond à cette recherche.'), findsOneWidget);
+
+    await tester.enterText(search, '');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Mode'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 résultat(s)'), findsOneWidget);
+    expect(find.text('Caftan marocain brodé'), findsOneWidget);
+    expect(find.text('Vélo urbain'), findsNothing);
+  });
 }
