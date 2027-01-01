@@ -29,7 +29,7 @@ CREATE INDEX saved_search_alert_deliveries_user_idx ON saved_search_alert_delive
 -- Alert fan-out is part of the listing insert transaction: a listing is never
 -- committed without its matching in-app alert being durably queued.
 CREATE OR REPLACE FUNCTION enqueue_saved_search_listing_alerts()
-RETURNS trigger LANGUAGE plpgsql AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $
 BEGIN
   IF NEW.status <> 'PUBLISHED' OR (TG_OP='UPDATE' AND OLD.status='PUBLISHED') THEN RETURN NEW; END IF;
   WITH matched AS (
