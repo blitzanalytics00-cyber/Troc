@@ -126,8 +126,8 @@ export function createMemoryRepository(seed = {}) {
       const value = { name:clean(input?.name), city:clean(input?.city), category:clean(input?.category), listingType:clean(input?.listingType), listingMode:clean(input?.listingMode) };
       if (typeof value.name !== 'string' || value.name.length < 2 || value.name.length > 80 ||
           (value.city !== null && (typeof value.city !== 'string' || value.city.length > 100)) ||
-          (value.category !== null && (typeof value.category !== 'string' || value.category.length > 80)) ||
-          (value.listingType !== null && !['GOODS','SERVICES'].includes(value.listingType)) ||
+          (value.category !== null && (typeof value.category !== 'string' || value.category.length > 100)) ||
+          (value.listingType !== null && !['GOODS','SERVICE'].includes(value.listingType)) ||
           (value.listingMode !== null && (typeof value.listingMode !== 'string' || !/^[A-Z_]{2,32}$/.test(value.listingMode))) ||
           (!value.city && !value.category && !value.listingType && !value.listingMode)) throw new Error('INVALID_SAVED_SEARCH');
       const now = new Date().toISOString();
