@@ -30,6 +30,16 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
     ('Caftan marocain brodé', 'Mode & tradition', 'Fès', 'Cherche un prêt ou un échange', Icons.checkroom, Color(0xFFF0E5E2), Color(0xFF8B4D45), 'https://images.pexels.com/photos/33846700/pexels-photo-33846700.jpeg?cs=srgb&dl=pexels-abdelilah-hibat-allah-1652683667-33846700.jpg&fm=jpg'),
   ];
 
+  static String _searchKey(String value) => value
+      .toLowerCase()
+      .replaceAll(RegExp('[àáâãäå]'), 'a')
+      .replaceAll(RegExp('[èéêë]'), 'e')
+      .replaceAll(RegExp('[ìíîï]'), 'i')
+      .replaceAll(RegExp('[òóôõö]'), 'o')
+      .replaceAll(RegExp('[ùúûü]'), 'u')
+      .replaceAll('ç', 'c')
+      .replaceAll('œ', 'oe');
+
   @override
   Widget build(BuildContext context) {
     
@@ -132,14 +142,14 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
 
   Widget _discover() {
     final visibleListings = _listings.where((item) {
-      final query = _searchQuery.trim().toLowerCase();
+      final query = _searchKey(_searchQuery.trim());
       final matchesSearch = query.isEmpty ||
-          item.$1.toLowerCase().contains(query) ||
-          item.$2.toLowerCase().contains(query) ||
-          item.$3.toLowerCase().contains(query) ||
-          item.$4.toLowerCase().contains(query);
+          _searchKey(item.$1).contains(query) ||
+          _searchKey(item.$2).contains(query) ||
+          _searchKey(item.$3).contains(query) ||
+          _searchKey(item.$4).contains(query);
       final matchesCategory = switch (_selectedCategory) {
-        'Objets' => item.$2 != 'Services',
+        'Objets' => item.$2 != 'Services' && item.$2 != 'Mode & tradition',
         'Services' => item.$2 == 'Services',
         'Mode' => item.$2 == 'Mode & tradition',
         _ => true,
