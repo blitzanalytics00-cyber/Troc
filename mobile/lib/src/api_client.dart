@@ -318,6 +318,25 @@ class TrocApiClient {
     return Map<String, dynamic>.from(exchange);
   }
 
+  Future<List<Map<String, dynamic>>> exchangeMessages(String exchangeId, {int limit = 50}) async {
+    final query = Uri(queryParameters: {'limit': '$limit'}).query;
+    final result = await _request('GET', '/api/v1/exchanges/${Uri.encodeComponent(exchangeId)}/messages?$query', authenticated: true);
+    final messages = result['messages'];
+    return messages is List ? messages.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList() : <Map<String, dynamic>>[];
+  }
+
+  Future<Map<String, dynamic>> sendExchangeMessage(String exchangeId, String body) async {
+    final result = await _request('POST', '/api/v1/exchanges/${Uri.encodeComponent(exchangeId)}/messages', authenticated: true, body: {'body': body});
+    final message = result['message'];
+    if (message is! Map) throw const TrocApiException('INVALID_MESSAGE_RESPONSE', 502);
+    return Map<String, dynamic>.from(message);
+  }
+
+  Future<void> markExchangeMessagesRead(String exchangeId, List<String> messageIds) async {
+    if (messageIds.isEmpty) return;
+    await _request('POST', '/api/v1/exchanges/${Uri.encodeComponent(exchangeId)}/messages/read', authenticated: true, body: {'messageIds': messageIds});
+  }
+
   Future<Map<String, dynamic>> reviseExchange(String exchangeId, {String? terms, List<Map<String, String>>? listings}) async {
     final result = await _request('PUT', '/api/v1/exchanges/${Uri.encodeComponent(exchangeId)}/revision', authenticated: true, body: {
       'terms': terms?.trim().isEmpty == true ? null : terms?.trim(),
