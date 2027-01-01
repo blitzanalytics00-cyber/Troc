@@ -107,6 +107,12 @@ export function createPostgresLoanWorkflow(pool) {
           `UPDATE loans_for_service SET state=$2,item_handed_over_at=$3,item_return_reported_at=$4,item_returned_at=$5,service_reported_at=$6,completed_at=$7,dispute_reason=$8,dispute_previous_state=$9,updated_at=now() WHERE id=$1`,
           [id, updated.state, updated.itemHandedOverAt, updated.itemReturnReportedAt, updated.itemReturnedAt, updated.serviceReportedAt, updated.completedAt, updated.disputeReason, updated.disputePreviousState ?? current.disputePreviousState ?? null]
         );
+        if (updated.state === 'COMPLETED') {
+          const released = await client.query(`UPDATE listings SET status='PUBLISHED',updated_at=now()
+            WHERE id=$1 AND owner_user_id=$2 AND listing_mode='LOAN_FOR_SERVICE' AND status='RESERVED' RETURNING id`,
+            [current.listingId, current.lenderUserId]);
+          if (!released.rows[0]) throw new Error('LOAN_LISTING_NOT_RELEASABLE');
+        }
         const event = updated.events.at(-1);
         await client.query(`INSERT INTO loan_for_service_events(loan_id,actor_user_id,event_type,reason) VALUES($1,$2,$3,$4)`, [id, actorUserId, event.type, reason ?? null]);
         const otherUserId = actorUserId === current.lenderUserId ? current.borrowerUserId : current.lenderUserId;
