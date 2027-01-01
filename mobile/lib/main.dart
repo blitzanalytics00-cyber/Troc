@@ -244,6 +244,8 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _soundEnabled = TrocSound.enabled;
   Future<List<dynamic>>? _exchanges;
   Future<List<dynamic>>? _listings;
+  Future<List<Map<String, dynamic>>>? _favorites;
+  Set<String> _favoriteIds = <String>{};
   Future<List<dynamic>>? _myListings;
   Future<List<dynamic>>? _loans;
   Future<List<dynamic>>? _freeLoans;
@@ -263,6 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _exchanges = widget.api.myExchanges();
     _myListings = widget.api.myListings();
+    _loadFavorites(rebuild: false);
     _loans = widget.api.myLoans();
     _freeLoans = widget.api.myFreeLoans();
     _donations = widget.api.myDonations();
@@ -497,6 +500,75 @@ class _HomeScreenState extends State<HomeScreen> {
       }).toList());
     },
   );
+
+  void _loadFavorites({bool rebuild = true}) {
+    final future = widget.api.myFavorites();
+    if (rebuild && mounted) { setState(() => _favorites = future); } else { _favorites = future; }
+    future.then((items) {
+      if (!mounted) return;
+      setState(() => _favoriteIds = items.map((item) => item['id']?.toString() ?? '').where((id) => id.isNotEmpty).toSet());
+    }, onError: (_) {});
+  }
+
+  Future<void> _toggleFavorite(Map<String, dynamic> listing) async {
+    final id = listing['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    final wasSaved = _favoriteIds.contains(id);
+    try {
+      if (wasSaved) { await widget.api.removeFavorite(id); } else { await widget.api.addFavorite(id); }
+      if (!mounted) return;
+      setState(() {
+        if (wasSaved) { _favoriteIds.remove(id); } else { _favoriteIds.add(id); }
+        _favorites = widget.api.myFavorites();
+      });
+      if (_soundEnabled) TrocSound.play(TrocSoundCue.tap);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(wasSaved ? 'Annonce retirée de vos favoris.' : 'Annonce ajoutée à vos favoris.')));
+    } on TrocApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Modification des favoris impossible : ${e.message}')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Favoris indisponibles. Vérifiez votre connexion.')));
+    }
+  }
+
+  Future<void> _showFavorites() async {
+    _loadFavorites();
+    await showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, showDragHandle: true,
+      builder: (sheetContext) => SafeArea(child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+        child: SizedBox(height: MediaQuery.of(sheetContext).size.height * .72, child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Mes favoris', style: Theme.of(sheetContext).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            Expanded(child: FutureBuilder<List<Map<String, dynamic>>>(
+              future: _favorites,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+                if (snapshot.hasError) return const ListTile(leading: Icon(Icons.cloud_off), title: Text('Favoris indisponibles'), subtitle: Text('Réessayez dans un instant.'));
+                final items = snapshot.data ?? [];
+                if (items.isEmpty) return const Center(child: Text('Vos annonces enregistrées apparaîtront ici.'));
+                return ListView.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    return ListTile(
+                      leading: const Icon(Icons.bookmark_outline),
+                      title: Text(item['title']?.toString() ?? 'Annonce'),
+                      subtitle: Text('${item['category'] ?? ''} · ${item['city'] ?? ''}'),
+                      trailing: IconButton(tooltip: 'Retirer des favoris', onPressed: () => _toggleFavorite(item), icon: const Icon(Icons.favorite)),
+                      onTap: () { Navigator.pop(sheetContext); _showListing(item); },
+                    );
+                  },
+                );
+              },
+            )),
+          ],
+        )),
+      )),
+    );
+  }
 
   void _loadListings() {
     setState(() {
@@ -972,6 +1044,11 @@ class _HomeScreenState extends State<HomeScreen> {
           subtitle: Text([metadata, description].where((v) => v.isNotEmpty).join('\n'), maxLines: 3, overflow: TextOverflow.ellipsis),
           isThreeLine: description.isNotEmpty,
           onTap: () => _showListing(value),
+          trailing: IconButton(
+            tooltip: _favoriteIds.contains(value['id']?.toString() ?? '') ? 'Retirer des favoris' : 'Ajouter aux favoris',
+            onPressed: () => _toggleFavorite(Map<String, dynamic>.from(value)),
+            icon: Icon(_favoriteIds.contains(value['id']?.toString() ?? '') ? Icons.favorite : Icons.favorite_border),
+          ),
         ));
       }).toList());
     },
@@ -1614,6 +1691,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('TROC'), actions: [
+      IconButton(tooltip: 'Mes favoris', onPressed: _showFavorites, icon: Icon(_favoriteIds.isEmpty ? Icons.favorite_border : Icons.favorite)),
       IconButton(tooltip: 'Sons', onPressed: _showSoundSettings, icon: Icon(_soundEnabled ? Icons.volume_up_outlined : Icons.volume_off_outlined)),
       IconButton(tooltip: 'Déconnexion', onPressed: () async { await widget.api.logout(); if (context.mounted) Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const ApiSetupScreen()), (_) => false); }, icon: const Icon(Icons.logout)),
     ]),
