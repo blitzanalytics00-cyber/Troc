@@ -27,3 +27,36 @@ CREATE TABLE saved_search_alert_deliveries (
 CREATE INDEX saved_search_alert_deliveries_user_idx ON saved_search_alert_deliveries(user_id, created_at DESC);
 
 COMMIT;
+
+-- Alert fan-out is part of the listing insert transaction: a listing is never
+-- committed without its matching in-app alert being durably queued.
+CREATE OR REPLACE FUNCTION enqueue_saved_search_listing_alerts()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.status <> 'PUBLISHED' THEN RETURN NEW; END IF;
+  WITH matched AS (
+    SELECT s.id AS search_id,s.user_id
+    FROM saved_listing_searches s
+    WHERE s.is_active=true AND s.user_id<>NEW.owner_user_id
+      AND (s.city IS NULL OR position(lower(trim(s.city)) in lower(NEW.city))>0)
+      AND (s.category IS NULL OR position(lower(trim(s.category)) in lower(NEW.category))>0)
+      AND (s.listing_type IS NULL OR s.listing_type=NEW.listing_type)
+      AND (s.listing_mode IS NULL OR s.listing_mode=NEW.listing_mode)
+  ), claimed AS (
+    INSERT INTO saved_search_alert_deliveries(saved_search_id,listing_id,user_id)
+    SELECT search_id,NEW.id,user_id FROM matched
+    ON CONFLICT(saved_search_id,listing_id) DO NOTHING
+    RETURNING user_id,saved_search_id
+  )
+  INSERT INTO notification_outbox(user_id,event_type,payload)
+  SELECT user_id,'SAVED_SEARCH_MATCH',
+    jsonb_build_object('savedSearchId',saved_search_id::text,'listingId',NEW.id::text,
+      'listingTitle',NEW.title,'city',NEW.city,'category',NEW.category)
+  FROM claimed;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER listing_saved_search_alert_fanout
+AFTER INSERT ON listings
+FOR EACH ROW EXECUTE FUNCTION enqueue_saved_search_listing_alerts();
