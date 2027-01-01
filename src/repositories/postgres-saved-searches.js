@@ -59,28 +59,5 @@ export function createPostgresSavedSearchRepository(pool) {
       const result = await pool.query('DELETE FROM saved_listing_searches WHERE id=$1 AND user_id=$2 RETURNING id',[searchId,userId]);
       return result.rowCount === 1;
     },
-    async enqueueSavedSearchAlerts(listing) {
-      const result = await pool.query(
-        `WITH matched AS (
-           SELECT s.id AS search_id,s.user_id FROM saved_listing_searches s
-           WHERE s.is_active=true AND s.user_id<>$1
-             AND (s.city IS NULL OR position(lower(trim(s.city)) in lower($2))>0)
-             AND (s.category IS NULL OR position(lower(trim(s.category)) in lower($3))>0)
-             AND (s.listing_type IS NULL OR s.listing_type=$4)
-             AND (s.listing_mode IS NULL OR s.listing_mode=$5)
-         ), claimed AS (
-           INSERT INTO saved_search_alert_deliveries(saved_search_id,listing_id,user_id)
-           SELECT search_id,$6,user_id FROM matched
-           ON CONFLICT(saved_search_id,listing_id) DO NOTHING
-           RETURNING user_id, saved_search_id
-         )
-         INSERT INTO notification_outbox(user_id,event_type,payload)
-         SELECT user_id,'SAVED_SEARCH_MATCH',
-           jsonb_build_object('savedSearchId',saved_search_id::text,'listingId',$6::text,'listingTitle',$7,'city',$2,'category',$3)
-         FROM claimed RETURNING id`,
-        [listing.ownerUserId,listing.city,listing.category,listing.listingType,listing.listingMode ?? 'EXCHANGE',listing.id,listing.title]
-      );
-      return result.rowCount ?? result.rows.length;
-    }
   };
 }
