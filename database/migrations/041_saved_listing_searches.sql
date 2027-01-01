@@ -33,7 +33,7 @@ COMMIT;
 CREATE OR REPLACE FUNCTION enqueue_saved_search_listing_alerts()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF NEW.status <> 'PUBLISHED' THEN RETURN NEW; END IF;
+  IF NEW.status <> 'PUBLISHED' OR (TG_OP='UPDATE' AND OLD.status='PUBLISHED') THEN RETURN NEW; END IF;
   WITH matched AS (
     SELECT s.id AS search_id,s.user_id
     FROM saved_listing_searches s
@@ -58,5 +58,5 @@ END;
 $$;
 
 CREATE TRIGGER listing_saved_search_alert_fanout
-AFTER INSERT ON listings
+AFTER INSERT OR UPDATE OF status ON listings
 FOR EACH ROW EXECUTE FUNCTION enqueue_saved_search_listing_alerts();
