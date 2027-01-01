@@ -174,5 +174,19 @@ void main() {
     expect(find.text('1 résultat(s)'), findsOneWidget);
     expect(find.text('Caftan marocain brodé'), findsOneWidget);
     expect(find.text('Vélo urbain'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Services'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 résultat(s)'), findsOneWidget);
+    expect(find.text('Cours de guitare'), findsOneWidget);
+    expect(find.text('Caftan marocain brodé'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Tout'));
+    await tester.pumpAndSettle();
+    expect(find.text('4 résultat(s)'), findsOneWidget);
+    expect(find.text('Vélo urbain'), findsOneWidget);
+    expect(find.text('Machine à café'), findsOneWidget);
+    expect(find.text('Cours de guitare'), findsOneWidget);
+    expect(find.text('Caftan marocain brodé'), findsOneWidget);
   });
 }
