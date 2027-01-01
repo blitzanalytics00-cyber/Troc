@@ -96,7 +96,7 @@ class _ApiSetupScreenState extends State<ApiSetupScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 66, height: 66, decoration: BoxDecoration(color: TrocPalette.ink, borderRadius: BorderRadius.circular(21)), child: const TrocMark(color: Colors.white, size: 36)),
+              Container(width: 66, height: 66, decoration: BoxDecoration(color: TrocPalette.forestSoft, borderRadius: BorderRadius.circular(21)), child: const TrocMark(size: 36)),
               const SizedBox(height: 18),
               const Text('TROC', style: TextStyle(color: TrocPalette.ink, fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
               const SizedBox(height: 22),
@@ -128,8 +128,8 @@ class _ApiSetupScreenState extends State<ApiSetupScreen> {
                   Container(
                     width: 46,
                     height: 46,
-                    decoration: BoxDecoration(color: TrocPalette.ink, borderRadius: BorderRadius.circular(15)),
-                    child: const TrocMark(color: Colors.white, size: 27),
+                    decoration: BoxDecoration(color: TrocPalette.forestSoft, borderRadius: BorderRadius.circular(15)),
+                    child: const TrocMark(size: 27),
                   ),
                   const SizedBox(width: 12),
                   const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -175,7 +175,7 @@ class _ApiSetupScreenState extends State<ApiSetupScreen> {
                 const SizedBox(height: 15),
                 Container(
                   padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: TrocPalette.line)),
+                  decoration: BoxDecoration(color: TrocPalette.paper, borderRadius: BorderRadius.circular(20), border: Border.all(color: TrocPalette.line)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(_creatingAccount ? 'Créer votre compte' : 'Déjà membre ?', style: const TextStyle(color: TrocPalette.ink, fontSize: 18, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 5),
