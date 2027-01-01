@@ -839,8 +839,8 @@
     },
     {
       "path": "src/repositories/postgres-exchange-messaging.js",
-      "size": 9030,
-      "sha256": "461e4c86f9de4cd41de1065f7a111bbae818a511a137b312162b4bd9e9255157"
+      "size": 9056,
+      "sha256": "d9884879b892148a5e58a7d98210eb746510d91aaee3e5b5a5e38c4e1b04febd"
     },
     {
       "path": "src/repositories/postgres-exchange-workflow.js",
@@ -1364,8 +1364,8 @@
     },
     {
       "path": "tests/postgres-live.integration.test.mjs",
-      "size": 36894,
-      "sha256": "4b610018a6630cac6d52fe95f60bff4d3a29c0118b2508a80fb7b9afef0db7f9"
+      "size": 36892,
+      "sha256": "21d0bc3b7a6a131521e0fae4f8659e86704b08650da75cf451e2eb9366c44b4c"
     },
     {
       "path": "tests/postgres-loan-workflow-contract.test.mjs",
