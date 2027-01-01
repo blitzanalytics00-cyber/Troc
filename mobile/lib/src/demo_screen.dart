@@ -196,6 +196,7 @@ class _TrocDemoScreenState extends State<TrocDemoScreen> {
       ),
       const SizedBox(height: 17),
       TextField(
+        key: const ValueKey('demo-search-field'),
         onChanged: (value) => setState(() => _searchQuery = value),
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
