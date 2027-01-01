@@ -894,8 +894,8 @@
     },
     {
       "path": "src/repositories/postgres-saved-searches.js",
-      "size": 4835,
-      "sha256": "15eaa910b55b522d0c9922be04dcb9eb5db2b0cc0d84921895895be03df450db"
+      "size": 3522,
+      "sha256": "15244b6706ae484285e382040747f3dffb1021d4e3579fe51032f3a02ef942bd"
     },
     {
       "path": "src/repositories/postgres-swap-feedback.js",
