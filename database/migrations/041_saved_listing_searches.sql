@@ -26,8 +26,6 @@ CREATE TABLE saved_search_alert_deliveries (
 );
 CREATE INDEX saved_search_alert_deliveries_user_idx ON saved_search_alert_deliveries(user_id, created_at DESC);
 
-COMMIT;
-
 -- Alert fan-out is part of the listing insert transaction: a listing is never
 -- committed without its matching in-app alert being durably queued.
 CREATE OR REPLACE FUNCTION enqueue_saved_search_listing_alerts()
@@ -60,3 +58,5 @@ $$;
 CREATE TRIGGER listing_saved_search_alert_fanout
 AFTER INSERT OR UPDATE OF status ON listings
 FOR EACH ROW EXECUTE FUNCTION enqueue_saved_search_listing_alerts();
+
+COMMIT;
