@@ -1167,14 +1167,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (snapshot.hasError) return const Center(child: Text('Messages indisponibles. Réessayez.'));
                         final messages = snapshot.data ?? [];
                         if (messages.isEmpty) return const Center(child: Text('Aucun message. Vous pouvez démarrer la conversation.'));
-                        final unreadIds = messages.where((message) => message['authorUserId']?.toString() != widget.userId && message['id'] != null).map((message) => message['id'].toString()).toList();
+                        final unreadIds = messages.where((message) => message['senderUserId']?.toString() != widget.userId && message['id'] != null).map((message) => message['id'].toString()).toList();
                         if (unreadIds.isNotEmpty) unawaited(widget.api.markExchangeMessagesRead(exchangeId, unreadIds).catchError((_) {}));
                         return ListView.builder(
                           reverse: true,
                           itemCount: messages.length,
                           itemBuilder: (context, index) {
-                            final message = messages[messages.length - 1 - index];
-                            final mine = message['authorUserId']?.toString() == widget.userId;
+                            final message = messages[index];
+                            final mine = message['senderUserId']?.toString() == widget.userId;
                             return Align(
                               alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
                               child: Container(
@@ -1218,12 +1218,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           await widget.api.sendExchangeMessage(exchangeId, body);
                           composer.clear();
                           messagesFuture = widget.api.exchangeMessages(exchangeId);
-                          setSheetState(() => sending = false);
+                          if (sheetContext.mounted) setSheetState(() => sending = false);
                         } on TrocApiException catch (error) {
-                          setSheetState(() => sending = false);
+                          if (sheetContext.mounted) setSheetState(() => sending = false);
                           if (sheetContext.mounted) ScaffoldMessenger.of(sheetContext).showSnackBar(SnackBar(content: Text('Envoi impossible : ${error.message}')));
                         } catch (_) {
-                          setSheetState(() => sending = false);
+                          if (sheetContext.mounted) setSheetState(() => sending = false);
                           if (sheetContext.mounted) ScaffoldMessenger.of(sheetContext).showSnackBar(const SnackBar(content: Text('Serveur inaccessible. Réessayez.')));
                         }
                       },
