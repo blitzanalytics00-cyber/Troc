@@ -609,8 +609,8 @@
     },
     {
       "path": "mobile/test/sound_setting_test.dart",
-      "size": 964,
-      "sha256": "2311ce0c1b173fe5adaf8ef64b2d00d0a0f0bd05f7a6fd4b6186cc7e289c4a01"
+      "size": 2348,
+      "sha256": "2c4133c2b2416e8acde0c2e4b29947918f293b1b57df4cae72be721dd6578046"
     },
     {
       "path": "package.json",
