@@ -202,7 +202,7 @@ export function createHandler({ repository, authService, photoStorage = null, se
         return savedSearch ? send(201, { savedSearch }) : send(503, { error: 'SAVED_SEARCHES_UNAVAILABLE' });
       } catch (error) { return send(400, { error: error.message === 'INVALID_SAVED_SEARCH' ? error.message : 'SAVED_SEARCH_REJECTED' }); }
     }
-    const savedSearchMatch = url.pathname.match(/^\/api\\/v1\\/my\\/saved-searches\\/([0-9a-fA-F-]{36})$/);
+    const savedSearchMatch = url.pathname.match(/^\/api\/v1\/my\/saved-searches\/([0-9a-fA-F-]{36})$/);
     if (savedSearchMatch && req.method === 'PUT') {
       const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
       if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
@@ -212,7 +212,7 @@ export function createHandler({ repository, authService, photoStorage = null, se
         return savedSearch ? send(200, { savedSearch }) : send(404, { error: 'SAVED_SEARCH_NOT_FOUND' });
       } catch (error) { return send(400, { error: error.message === 'INVALID_SAVED_SEARCH' ? error.message : 'SAVED_SEARCH_REJECTED' }); }
     }
-    const savedSearchActiveMatch = url.pathname.match(/^\/api\\/v1\\/my\\/saved-searches\\/([0-9a-fA-F-]{36})\\/active$/);
+    const savedSearchActiveMatch = url.pathname.match(/^\/api\/v1\/my\/saved-searches\/([0-9a-fA-F-]{36})\/active$/);
     if (savedSearchActiveMatch && req.method === 'PATCH') {
       const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
       if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
