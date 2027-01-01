@@ -12,7 +12,8 @@ test('Flutter app exposes a dedicated personal loan area with role-gated lifecyc
   assert.match(source, /Date prévue de restitution du bien/);
   assert.match(source, /Date prévue du service convenu/);
   assert.match(source, /Widget _loanResults\(\)/);
-  assert.match(source, /label: 'Mes prêts'/);
+  assert.match(source, /'Prêts contre service'/);
+  assert.match(source, /'Votre activité'/);
   for (const action of ['ACCEPT','REJECT','HAND_OVER_ITEM','REPORT_ITEM_RETURN','CONFIRM_ITEM_RETURN','REPORT_SERVICE_DONE','CONFIRM_SERVICE_DONE','DISPUTE']) {
     assert.ok(source.includes(`'${action}'`), `missing ${action}`);
   }

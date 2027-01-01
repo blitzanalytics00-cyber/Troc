@@ -18,7 +18,9 @@ test('interface mobile présente un onglet de suggestions directes et circulaire
   assert.match(app, /Échange direct/);
   assert.match(app, /Chaîne circulaire/);
   assert.match(app, /Accord de chaque participant obligatoire/);
-  assert.match(app, /NavigationDestination\(icon: Icon\(Icons\.auto_awesome\), label: 'Suggestions'\)/);
+  assert.match(app, /\(7, 'Suggestions', Icons\.auto_awesome\)/);
+  assert.match(app, /ChoiceChip\(label: Text\(entry\.\$2\)/);
+  assert.match(app, /_swapMatchResults\(\)/);
 });
 
 test('interface SWAP ouvre le détail des annonces et propose une action explicite', () => {
