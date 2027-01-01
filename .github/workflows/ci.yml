@@ -71,16 +71,16 @@ jobs:
           import { readFile, readdir } from 'node:fs/promises';
           const pool = new Pool({ connectionString: process.env.TROC_TEST_DATABASE_URL, max: 1 });
           try {
-            const files = (await readdir('database/migrations')).filter(name => /^\\d{3}_[a-z0-9_]+\\.sql$/.test(name));
+            const files = (await readdir('database/migrations')).filter(name => /^\d{3}_[a-z0-9_]+\.sql$/.test(name));
             const applied = await pool.query('SELECT count(*)::int AS count FROM troc_schema_migrations');
             if (applied.rows[0].count !== files.length) {
               throw new Error(`POSTGRES_MIGRATION_COUNT_MISMATCH: applied=${applied.rows[0].count} local=${files.length}`);
             }
-            process.stdout.write(`POSTGRES_MIGRATIONS_VERIFIED ${files.length}\\n`);
+            process.stdout.write(`POSTGRES_MIGRATIONS_VERIFIED ${files.length}\n`);
             await pool.query('CREATE ROLE neondb_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS');
             await pool.query("CREATE ROLE troc_runtime LOGIN PASSWORD 'troc-ci-runtime-password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS");
             await pool.query(await readFile('database/operations/postgres-runtime-role.sql', 'utf8'));
-            process.stdout.write('POSTGRES_RUNTIME_ROLE_READY\\n');
+            process.stdout.write('POSTGRES_RUNTIME_ROLE_READY\n');
           } finally {
             await pool.end();
           }
