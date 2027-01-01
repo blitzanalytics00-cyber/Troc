@@ -234,8 +234,8 @@
     },
     {
       "path": "database/migrations/041_saved_listing_searches.sql",
-      "size": 3317,
-      "sha256": "7c681eefd0885aec66a7fb73729742c4ad94c4e22795b17d11fdf93997974e5f"
+      "size": 3318,
+      "sha256": "f9acbb6cffb69c36933d2179a50d16bd08af1b7e027debbd258411d85395aa32"
     },
     {
       "path": "database/operations/postgres-runtime-role.sql",
@@ -1301,6 +1301,11 @@
       "path": "tests/mobile-photo-client-contract.test.mjs",
       "size": 1837,
       "sha256": "f0102f5d85b876fc824b5deefb672c9fb99893ad40721d829ec0b12bffed5af8"
+    },
+    {
+      "path": "tests/mobile-saved-searches-contract.test.mjs",
+      "size": 1400,
+      "sha256": "255376843a476a2b6149e7dbe165f169ef836e1efe511415dfdfb0e9a069d3c0"
     },
     {
       "path": "tests/mobile-swap-matches-contract.test.mjs",
