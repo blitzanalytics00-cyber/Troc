@@ -570,12 +570,12 @@
     {
       "path": "mobile/lib/main.dart",
       "size": 137832,
-      "sha256": "2ddc508e8df5d5c704decb4e4502675a1494c5903bdab583ae27fc8ca82428fa"
+      "sha256": "5dad9b3d5f2c1b99a3ffd89a91cb24105707cfc5c50ca53f8cc937b0ab1fecc9"
     },
     {
       "path": "mobile/lib/src/api_client.dart",
       "size": 23571,
-      "sha256": "15c65201372908107ec7142b1d727e1681128cff6a05fbb9106ede138c71850d"
+      "sha256": "e9972fe00f7c4232d01568d29a2ac04ac73f7679d6439fca9b6226d4c650fbab"
     },
     {
       "path": "mobile/lib/src/demo_screen.dart",
@@ -1250,7 +1250,7 @@
     {
       "path": "tests/mobile-favorites-contract.test.mjs",
       "size": 1279,
-      "sha256": "c3e42a320b406f4006a5dc3ea61f4f338add58e972bcbe591d004098ac0c2752"
+      "sha256": "541ac8133668102e9a78f2c112205414dfd62f216bcf85628e65e78c86369f2f"
     },
     {
       "path": "tests/mobile-four-member-circular-exchange-contract.test.mjs",
