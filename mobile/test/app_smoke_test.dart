@@ -45,7 +45,7 @@ void main() {
     );
     await tester.drag(find.byType(ListView).first, const Offset(0, 1800));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Découvrir SWAP'));
+    await tester.tap(find.text('SWAP').last);
     await tester.pumpAndSettle();
     expect(find.text('Découvrir SWAP'), findsOneWidget);
     expect(find.textContaining('Maximum : 4 participants, initiateur compris.'), findsOneWidget);
