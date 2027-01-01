@@ -86,7 +86,8 @@ test('PostgreSQL live: runtime role cannot alter audit records or access migrati
 test('PostgreSQL live: every repository migration is recorded in the local migration inventory', { skip: !liveTest }, async () => {
   const migrationFiles = (await readdir(new URL('../database/migrations/', import.meta.url)))
     .filter(name => /^\d{3}_[a-z0-9_]+\.sql$/.test(name));
-  assert.equal(migrationFiles.length, 39);
+  const applied = await pool.query('SELECT version FROM troc_schema_migrations ORDER BY version');
+  assert.deepEqual(applied.rows.map(row => row.version), migrationFiles.sort());
 });
 
 test('PostgreSQL live: concurrent claims allow exactly one exchange per listing', { skip: !liveTest }, async () => {
