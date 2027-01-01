@@ -272,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _freeLoans = widget.api.myFreeLoans();
     _donations = widget.api.myDonations();
     _loadNotifications();
-    _loadSavedSearches();
+    _loadSavedSearches(rebuild: false);
     _notificationTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted && !_notificationsLoading) _loadNotifications();
     });
