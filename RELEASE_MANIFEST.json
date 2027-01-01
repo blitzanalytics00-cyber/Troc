@@ -559,8 +559,8 @@
     },
     {
       "path": "mobile/lib/main.dart",
-      "size": 127501,
-      "sha256": "292259ac729fb2a8a77bba68312264923d01fe12e4296be784de0870babbfc77"
+      "size": 127478,
+      "sha256": "5824943b9cf2f61a00d2d25b270a42aca2e677cdb030c72412746a4c925e7b5e"
     },
     {
       "path": "mobile/lib/src/api_client.dart",
@@ -585,7 +585,7 @@
     {
       "path": "mobile/lib/src/troc_theme.dart",
       "size": 7541,
-      "sha256": "961c66885c2b931446518e7d28d42cf4bfc4fac9ac1c4c723c58dd6631f831c3"
+      "sha256": "6bea01b844c67d7556074248849b10a546d5a2bc7ab1918dc8d98acc082e8a6f"
     },
     {
       "path": "mobile/pubspec.yaml",

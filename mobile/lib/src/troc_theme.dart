@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 /// Keep these tokens as the single source of truth for the mobile interface.
 abstract final class TrocPalette {
   // Warm mineral base: chalk, paper and pale stone.
-  static const chalk = Color(0xFFF5F1E8);
-  static const paper = Color(0xFFFFFDFA);
-  static const stone = Color(0xFFD8CFC1);
-  static const line = Color(0xFFE6DED2);
+  static const chalk = Color(0xFFF1EADF);
+  static const paper = Color(0xFFFFFCF7);
+  static const stone = Color(0xFFD8CBB9);
+  static const line = Color(0xFFE4D9CB);
 
   // Human, readable typography and surfaces.
   static const ink = Color(0xFF352A24);
