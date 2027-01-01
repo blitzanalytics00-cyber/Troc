@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Original, locally synthesized TROC interaction sounds.
 /// No remote audio, background music, cultural clichés or network dependency.
@@ -9,8 +11,30 @@ enum TrocSoundCue { tap, imageTap, notification, accept, complete, error }
 
 abstract final class TrocSound {
   static final AudioPlayer _player = AudioPlayer();
+  static const FlutterSecureStorage _preferences = FlutterSecureStorage();
+  static const String _enabledKey = 'troc.sound.enabled';
   static bool enabled = true;
   static bool _configured = false;
+
+  /// Restore the member's sound preference before the first screen is shown.
+  static Future<void> initialize() async {
+    try {
+      final stored = await _preferences.read(key: _enabledKey);
+      if (stored == 'true' || stored == 'false') enabled = stored == 'true';
+    } catch (_) {
+      // Keep the accessible default if secure storage is temporarily unavailable.
+    }
+  }
+
+  /// Update immediately, then persist for the next application launch.
+  static Future<void> updateEnabled(bool value) async {
+    enabled = value;
+    try {
+      await _preferences.write(key: _enabledKey, value: value.toString());
+    } catch (_) {
+      // A storage failure must never block the setting or app interaction.
+    }
+  }
 
   static Future<void> play(TrocSoundCue cue) async {
     if (!enabled) return;
