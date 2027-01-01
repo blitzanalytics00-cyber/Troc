@@ -148,7 +148,9 @@ void main() {
     await tester.tap(find.text('Découvrir la démonstration'));
     await tester.pumpAndSettle();
 
-    final search = find.byType(TextField).first;
+    final search = find.byKey(const ValueKey('demo-search-field'));
+    expect(search, findsOneWidget);
+    await tester.tap(search);
     await tester.enterText(search, 'velo');
     await tester.pumpAndSettle();
     expect(find.text('1 résultat(s)'), findsOneWidget);
