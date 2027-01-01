@@ -27,7 +27,8 @@ if (persistenceMode === 'postgresql') {
   const donations = (await import('./repositories/postgres-donation-workflow.js')).createPostgresDonationWorkflow(pool);
   const freeLoans = (await import('./repositories/postgres-free-loan-workflow.js')).createPostgresFreeLoanWorkflow(pool);
   const swapFeedback = (await import('./repositories/postgres-swap-feedback.js')).createPostgresSwapFeedbackRepository(pool);
-  repository = { ...core, ...auth, ...listings, ...exchanges, ...maintenance, ...community, ...messaging, ...notificationInbox, ...loans, ...donations, ...freeLoans, ...swapFeedback, persistenceMode: 'postgresql', healthCheck: async () => { await pool.query('SELECT 1'); } };
+  const favorites = (await import('./repositories/postgres-favorites-repository.js')).createPostgresFavoritesRepository(pool);
+  repository = { ...core, ...auth, ...listings, ...exchanges, ...maintenance, ...community, ...messaging, ...notificationInbox, ...loans, ...donations, ...freeLoans, ...swapFeedback, ...favorites, persistenceMode: 'postgresql', healthCheck: async () => { await pool.query('SELECT 1'); } };
   process.stdout.write('TROC persistence: PostgreSQL adapter enabled (migrations are not run automatically)\\n');
 } else {
   repository = createMemoryRepository();
