@@ -195,7 +195,7 @@ export function createHandler({ repository, authService, photoStorage = null, se
       try { return send(201, { favorite: await repository.addFavorite({ userId: actor.id, listingId: body.listingId.trim() }) }); }
       catch (error) { return error.message === 'FAVORITE_TARGET_NOT_FOUND' ? send(404, { error: error.message }) : send(400, { error: 'FAVORITE_REJECTED' }); }
     }
-    const favoriteDelete = url.pathname.match(/^\\/api\\/v1\\/my\\/favorites\\/([^/]+)$/);
+    const favoriteDelete = url.pathname.match(/^\/api\/v1\/my\/favorites\/([^/]+)$/);
     if (req.method === 'DELETE' && favoriteDelete) {
       const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
       if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
