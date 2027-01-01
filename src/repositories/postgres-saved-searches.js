@@ -16,7 +16,7 @@ export function createPostgresSavedSearchRepository(pool) {
         (city !== null && (typeof city !== 'string' || city.length > 100)) ||
         (category !== null && (typeof category !== 'string' || category.length > 100)) ||
         (listingType !== null && !['GOODS','SERVICE'].includes(listingType)) ||
-        (listingMode !== null && (typeof listingMode !== 'string' || !/^[A-Z_]{2,32}$/.test(listingMode))) ||
+        (listingMode !== null && (!['EXCHANGE','DONATION','LOAN_FOR_SERVICE','LOAN_FREE'].includes(listingMode))) ||
         (!city && !category && !listingType && !listingMode)) throw new Error('INVALID_SAVED_SEARCH');
     return { name, city, category, listingType, listingMode };
   };
