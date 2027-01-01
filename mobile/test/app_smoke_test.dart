@@ -150,44 +150,64 @@ void main() {
 
     final search = find.byKey(const ValueKey('demo-search-field'));
     expect(search, findsOneWidget);
+    Future<void> showText(String value) async {
+      await tester.testTextInput.hide();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text(value),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text(value), findsOneWidget);
+    }
+
     await tester.tap(search);
     await tester.enterText(search, 'velo');
     await tester.pumpAndSettle();
-    expect(find.text('1 résultat(s)'), findsOneWidget);
-    expect(find.text('Vélo urbain'), findsOneWidget);
+    await showText('1 résultat(s)');
+    await showText('Vélo urbain');
     expect(find.text('Machine à café'), findsNothing);
 
+    await tester.ensureVisible(search);
+    await tester.tap(search);
     await tester.enterText(search, 'annonce inexistante');
     await tester.pumpAndSettle();
-    expect(find.text('0 résultat(s)'), findsOneWidget);
-    expect(find.text('Aucune annonce ne correspond à cette recherche.'), findsOneWidget);
+    await showText('0 résultat(s)');
+    await showText('Aucune annonce ne correspond à cette recherche.');
 
+    await tester.ensureVisible(search);
+    await tester.tap(search);
     await tester.enterText(search, '');
+    await tester.testTextInput.hide();
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Objets'));
     await tester.tap(find.widgetWithText(ChoiceChip, 'Objets'));
     await tester.pumpAndSettle();
-    expect(find.text('2 résultat(s)'), findsOneWidget);
-    expect(find.text('Vélo urbain'), findsOneWidget);
-    expect(find.text('Machine à café'), findsOneWidget);
+    await showText('2 résultat(s)');
+    await showText('Vélo urbain');
+    await showText('Machine à café');
     expect(find.text('Caftan marocain brodé'), findsNothing);
 
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Mode'));
     await tester.tap(find.widgetWithText(ChoiceChip, 'Mode'));
     await tester.pumpAndSettle();
-    expect(find.text('1 résultat(s)'), findsOneWidget);
-    expect(find.text('Caftan marocain brodé'), findsOneWidget);
+    await showText('1 résultat(s)');
+    await showText('Caftan marocain brodé');
     expect(find.text('Vélo urbain'), findsNothing);
 
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Services'));
     await tester.tap(find.widgetWithText(ChoiceChip, 'Services'));
     await tester.pumpAndSettle();
-    expect(find.text('1 résultat(s)'), findsOneWidget);
-    expect(find.text('Cours de guitare'), findsOneWidget);
+    await showText('1 résultat(s)');
+    await showText('Cours de guitare');
     expect(find.text('Caftan marocain brodé'), findsNothing);
 
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Tout'));
     await tester.tap(find.widgetWithText(ChoiceChip, 'Tout'));
     await tester.pumpAndSettle();
-    expect(find.text('4 résultat(s)'), findsOneWidget);
-    expect(find.text('Vélo urbain'), findsOneWidget);
-    expect(find.text('Machine à café'), findsOneWidget);
+    await showText('4 résultat(s)');
+    await showText('Vélo urbain');
+    await showText('Machine à café');
     expect(find.text('Cours de guitare'), findsOneWidget);
     expect(find.text('Caftan marocain brodé'), findsOneWidget);
   });
