@@ -234,13 +234,13 @@
     },
     {
       "path": "database/migrations/041_saved_listing_searches.sql",
-      "size": 3267,
-      "sha256": "f075bfe1579a355137a6329a25d2a043a5d4b866bef5733c9b19a88c3d73158c"
+      "size": 3317,
+      "sha256": "9936e4bf4307b4b36e3cf269417d2bc207555a880c43364fcfa27fd0e77a711d"
     },
     {
       "path": "database/operations/postgres-runtime-role.sql",
-      "size": 5064,
-      "sha256": "986d0f7a6f7f406b4d354308f458b8728c170d79a52350f52bceff28af9459cb"
+      "size": 5168,
+      "sha256": "72cb19f9aa9a46e8f8ba57ac4edf79d290e3a31863d7ed680d2927d5c6e95a49"
     },
     {
       "path": "docker-compose.yml",
@@ -575,12 +575,12 @@
     {
       "path": "mobile/lib/main.dart",
       "size": 145133,
-      "sha256": "6e21d3ad763a3935a1f7428179c51f407f5c149e6498c34a50b31512297b00a0"
+      "sha256": "d0adb61da33dc34b53a4e9e93f2d1780b0c292260f8e987d1fab810b01f59161"
     },
     {
       "path": "mobile/lib/src/api_client.dart",
       "size": 25365,
-      "sha256": "31d7dbb528c2817667274e3409979f646ceada5643e4cc99fd965560e45ba9cd"
+      "sha256": "36c1085cfdd71eb1eb58253873b6102372a1e08e218abec35f3691834d6fd9d7"
     },
     {
       "path": "mobile/lib/src/demo_screen.dart",
@@ -795,7 +795,7 @@
     {
       "path": "src/http/app.js",
       "size": 86057,
-      "sha256": "f589d82fa29cd3321fca77bfac07e26150430a10a5fc254ae78ac593010b326a"
+      "sha256": "1f83dad98a692eb3e1e540dab67df53a15dd349a7474cf0292121e607c22cf14"
     },
     {
       "path": "src/neon-function.js",
@@ -830,7 +830,7 @@
     {
       "path": "src/repositories/memory-repository.js",
       "size": 30609,
-      "sha256": "9241d3ba452498d8f8b36bc4656e5a46b8c2e1f9c9b76d3f5e9663c8ddc2177d"
+      "sha256": "fc201ff53a291da528f4f933d84be21164414f42ae2765168024fd377caeabfa"
     },
     {
       "path": "src/repositories/postgres-auth-repository.js",
@@ -895,7 +895,7 @@
     {
       "path": "src/repositories/postgres-saved-searches.js",
       "size": 4835,
-      "sha256": "15eaa910b55b522d0c9922be04dcb9eb5db2b0cc0d84921895895be03df450db"
+      "sha256": "8dbf519e6bc33069f05e94c0e9113cf86dbf9397a0f386f9aa166f7c6b7a6f9d"
     },
     {
       "path": "src/repositories/postgres-swap-feedback.js",
@@ -935,7 +935,7 @@
     {
       "path": "src/server.js",
       "size": 7437,
-      "sha256": "2d46a7dcb6bd83f41a408330c2f9e0a1d2f4a6c5fef49dd6432ea1fd48c93c89"
+      "sha256": "8d0da807a1c011dc7e0a74aa6e301ede254cf28317a818566a6724966fe52e99"
     },
     {
       "path": "src/services/http-notification-provider.js",
@@ -1440,7 +1440,7 @@
     {
       "path": "tests/postgres-saved-searches.test.mjs",
       "size": 1984,
-      "sha256": "2eda3e5f06278f8f6013894ebadf25f3bf06c8b27a37bb58af917c6d9c9ee814"
+      "sha256": "412010e69ae397f93c416c7d94aabb5c4a7be2c63ba6d088d30a7186093c5d98"
     },
     {
       "path": "tests/postgres-swap-feedback.test.mjs",
@@ -1469,8 +1469,8 @@
     },
     {
       "path": "tests/saved-searches-http.test.mjs",
-      "size": 4915,
-      "sha256": "329255efaef5652764dbce51dfdfbb7d9b45a1df7aba5cefbc6b77923724ab89"
+      "size": 4989,
+      "sha256": "2e63279c4c853ce495b7625872a7ca90daa17ee60383da222538a96f7fbf63ea"
     },
     {
       "path": "tests/scheduled-tasks.test.mjs",
