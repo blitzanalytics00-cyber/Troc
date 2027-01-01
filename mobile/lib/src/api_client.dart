@@ -119,6 +119,37 @@ class TrocApiClient {
     return result['removed'] == true;
   }
 
+  Future<List<Map<String, dynamic>>> savedSearches() async {
+    final result = await _request('GET', '/api/v1/my/saved-searches', authenticated: true);
+    final value = result['searches'];
+    return value is List ? value.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList() : <Map<String, dynamic>>[];
+  }
+
+  Future<Map<String, dynamic>> createSavedSearch({required String name, String? city, String? category, String? listingType, String? listingMode}) async {
+    final result = await _request('POST', '/api/v1/my/saved-searches', authenticated: true, body: {
+      'name': name,
+      if (city != null && city.trim().isNotEmpty) 'city': city.trim(),
+      if (category != null && category.trim().isNotEmpty) 'category': category.trim(),
+      if (listingType != null && listingType.trim().isNotEmpty) 'listingType': listingType.trim(),
+      if (listingMode != null && listingMode.trim().isNotEmpty) 'listingMode': listingMode.trim(),
+    });
+    final value = result['savedSearch'];
+    if (value is! Map) throw const TrocApiException('INVALID_SAVED_SEARCH_RESPONSE', 502);
+    return Map<String, dynamic>.from(value);
+  }
+
+  Future<Map<String, dynamic>> setSavedSearchActive(String id, bool isActive) async {
+    final result = await _request('PATCH', '/api/v1/my/saved-searches/${Uri.encodeComponent(id)}/active', authenticated: true, body: {'isActive': isActive});
+    final value = result['savedSearch'];
+    if (value is! Map) throw const TrocApiException('INVALID_SAVED_SEARCH_RESPONSE', 502);
+    return Map<String, dynamic>.from(value);
+  }
+
+  Future<bool> deleteSavedSearch(String id) async {
+    final result = await _request('DELETE', '/api/v1/my/saved-searches/${Uri.encodeComponent(id)}', authenticated: true);
+    return result['removed'] == true;
+  }
+
   Future<void> setSwapFeedback(String listingId, String feedback) async {
     if (!const ['INTERESTED', 'NOT_INTERESTED', 'HIDE_LISTING'].contains(feedback)) {
       throw const TrocApiException('INVALID_SWAP_FEEDBACK', 400);
