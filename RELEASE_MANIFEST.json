@@ -1449,8 +1449,8 @@
     },
     {
       "path": "tests/release-version-contract.test.mjs",
-      "size": 1235,
-      "sha256": "1f9b28dd8613204017c379c1bdd9e80bc77fd7f7613a4b1f20c4721d8a6c733f"
+      "size": 1288,
+      "sha256": "0c09f319e74b0fbb09259dd2a044d6ff18327f40a46c771a9a345efe0dc6d4d8"
     },
     {
       "path": "tests/scheduled-tasks.test.mjs",
