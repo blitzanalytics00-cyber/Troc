@@ -570,7 +570,7 @@
     {
       "path": "mobile/lib/main.dart",
       "size": 140273,
-      "sha256": "305960beb070cf07c6856844aec193af9b8606ffcdaab068b8bef7685f5d559e"
+      "sha256": "b22592773b548a5771d2964e2c1c22bdb8ac8edb69e6c1625f40065b47a81c8e"
     },
     {
       "path": "mobile/lib/src/api_client.dart",
@@ -1280,7 +1280,7 @@
     {
       "path": "tests/mobile-loan-screen-contract.test.mjs",
       "size": 1383,
-      "sha256": "35af42c5e8cc94d6d18aa3b60b816ea58b5ab72f2139a7c06f5721bdb3a01a29"
+      "sha256": "c3dd23873e5f34d273c76e712fbccdaad6f49ceb044e0836ec3189d07b8d98da"
     },
     {
       "path": "tests/mobile-notification-labels.test.mjs",
@@ -1295,7 +1295,7 @@
     {
       "path": "tests/mobile-swap-matches-contract.test.mjs",
       "size": 2544,
-      "sha256": "c933c7891568d45afd3c98478801605ae11bc27d9d0aa87eafcc95dd431efe89"
+      "sha256": "cbdc41ad3056ca967274b6eecdede73657f5f834fd2d5cfefe8e566785deab2c"
     },
     {
       "path": "tests/neon-fetch-adapter.test.mjs",
