@@ -149,7 +149,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final search = find.byType(TextField).first;
-    await tester.enterText(search, 'vélo');
+    await tester.enterText(search, 'velo');
     await tester.pumpAndSettle();
     expect(find.text('1 résultat(s)'), findsOneWidget);
     expect(find.text('Vélo urbain'), findsOneWidget);
@@ -162,6 +162,13 @@ void main() {
 
     await tester.enterText(search, '');
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Objets'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 résultat(s)'), findsOneWidget);
+    expect(find.text('Vélo urbain'), findsOneWidget);
+    expect(find.text('Machine à café'), findsOneWidget);
+    expect(find.text('Caftan marocain brodé'), findsNothing);
+
     await tester.tap(find.widgetWithText(ChoiceChip, 'Mode'));
     await tester.pumpAndSettle();
     expect(find.text('1 résultat(s)'), findsOneWidget);
