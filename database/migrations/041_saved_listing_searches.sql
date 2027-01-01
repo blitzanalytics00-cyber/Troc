@@ -35,6 +35,7 @@ BEGIN
   WITH matched AS (
     SELECT s.id AS search_id,s.user_id
     FROM saved_listing_searches s
+    JOIN users search_owner ON search_owner.id=s.user_id AND search_owner.account_status='ACTIVE'
     WHERE s.is_active=true AND s.user_id<>NEW.owner_user_id
       AND (s.city IS NULL OR position(lower(trim(s.city)) in lower(NEW.city))>0)
       AND (s.category IS NULL OR position(lower(trim(s.category)) in lower(NEW.category))>0)
