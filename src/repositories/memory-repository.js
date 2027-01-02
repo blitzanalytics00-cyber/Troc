@@ -104,7 +104,7 @@ export function createMemoryRepository(seed = {}) {
     },
     async listPublicListingPhotos(listingId) {
       const listing = listings.get(listingId);
-      if (!listing || listing.status !== 'PUBLISHED' || !(await this.isUserActive(listing.ownerUserId))) return null;
+      if (!listing || listing.status !== 'PUBLISHED' || !(await this.isUserActive(listing.ownerUserId))) return [];
       return [...listingPhotos.values()].filter(p => p.listingId === listingId && p.moderationStatus === 'APPROVED').sort((a,b) => a.position-b.position || a.id.localeCompare(b.id)).map(p => ({ id:p.id, position:p.position, contentType:p.contentType }));
     },
     async getPublicListingPhoto(photoId) {
