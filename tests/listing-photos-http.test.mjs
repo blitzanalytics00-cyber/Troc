@@ -63,3 +63,29 @@ test('owner can remove an uploaded photo',async()=>{
     assert.equal(deleted.status,204);
   } finally { await rm(x.root,{recursive:true,force:true}); }
 });
+
+test('public gallery lists only approved photos for a published listing', async () => {
+  const x = await setup();
+  try {
+    const pending = await request(x.handler, { method:'POST', url:'/api/v1/listings/lst_public/photos', token:'owner-token', bytes:png, contentType:'image/png' });
+    assert.equal(pending.status, 201);
+    const hidden = await request(x.handler, { url:'/api/v1/listings/lst_public/photos/public' });
+    assert.equal(hidden.status, 200);
+    assert.deepEqual(hidden.body.photos, []);
+    const approved = await x.repository.moderateListingPhoto({ photoId:pending.body.photo.id, moderatorUserId:'moderator', decision:'APPROVED' });
+    assert.equal(approved.moderationStatus, 'APPROVED');
+    const visible = await request(x.handler, { url:'/api/v1/listings/lst_public/photos/public' });
+    assert.equal(visible.status, 200);
+    assert.deepEqual(visible.body.photos.map(p => p.id), [pending.body.photo.id]);
+    assert.equal('storageKey' in visible.body.photos[0], false);
+  } finally { await rm(x.root, { recursive:true, force:true }); }
+});
+
+test('public gallery does not expose photos for an unpublished listing', async () => {
+  const x = await setup();
+  try {
+    const listing = await x.repository.getListing('lst_public');
+    await x.repository.updateListingStatus('lst_public', 'owner', 'ARCHIVED');
+    assert.equal((await request(x.handler, { url:'/api/v1/listings/lst_public/photos/public' })).status, 404);
+  } finally { await rm(x.root, { recursive:true, force:true }); }
+});
