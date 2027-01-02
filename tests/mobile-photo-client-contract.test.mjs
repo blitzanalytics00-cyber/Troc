@@ -35,3 +35,12 @@ test('private photo preview is authenticated and rendered in the mobile gallery'
   assert.match(http, /getOwnerListingPhoto/);
   assert.match(app, /Image\.memory\(snapshot\.data!/);
 });
+
+test('public listing gallery and member profile APIs are available to the mobile client', () => {
+  assert.match(api, /publicListingPhotos\(String listingId\)/);
+  assert.match(api, /photos\/public/);
+  assert.match(api, /publicListing\(String listingId\)/);
+  assert.match(api, /publicProfile\(String userId\)/);
+  assert.match(api, /publicProfileListings\(String userId/);
+  assert.match(http, /listPublicListingPhotos/);
+});
