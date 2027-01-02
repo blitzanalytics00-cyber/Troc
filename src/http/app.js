@@ -187,6 +187,46 @@ export function createHandler({ repository, authService, photoStorage = null, se
       const listings = await repository.listFavorites(actor.id, { limit: url.searchParams.get('limit') || 50, offset: url.searchParams.get('offset') || 0 });
       return send(200, { listings });
     }
+    if (url.pathname === '/api/v1/my/saved-searches' && req.method === 'GET') {
+      const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
+      if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
+      const searches = await repository.listSavedSearches?.(actor.id);
+      return searches ? send(200, { searches }) : send(503, { error: 'SAVED_SEARCHES_UNAVAILABLE' });
+    }
+    if (url.pathname === '/api/v1/my/saved-searches' && req.method === 'POST') {
+      const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
+      if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
+      let body; try { body = await readJson(req); } catch (error) { return send(error.code === 'BODY_TOO_LARGE' ? 413 : 400, { error: error.code === 'BODY_TOO_LARGE' ? 'BODY_TOO_LARGE' : 'INVALID_JSON' }); }
+      try {
+        const savedSearch = await repository.createSavedSearch?.(actor.id, body ?? {});
+        return savedSearch ? send(201, { savedSearch }) : send(503, { error: 'SAVED_SEARCHES_UNAVAILABLE' });
+      } catch (error) { return send(400, { error: error.message === 'INVALID_SAVED_SEARCH' ? error.message : 'SAVED_SEARCH_REJECTED' }); }
+    }
+    const savedSearchMatch = url.pathname.match(/^\/api\/v1\/my\/saved-searches\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/);
+    if (savedSearchMatch && req.method === 'PUT') {
+      const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
+      if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
+      let body; try { body = await readJson(req); } catch (error) { return send(error.code === 'BODY_TOO_LARGE' ? 413 : 400, { error: error.code === 'BODY_TOO_LARGE' ? 'BODY_TOO_LARGE' : 'INVALID_JSON' }); }
+      try {
+        const savedSearch = await repository.updateSavedSearch?.(actor.id, savedSearchMatch[1], body ?? {});
+        return savedSearch ? send(200, { savedSearch }) : send(404, { error: 'SAVED_SEARCH_NOT_FOUND' });
+      } catch (error) { return send(400, { error: error.message === 'INVALID_SAVED_SEARCH' ? error.message : 'SAVED_SEARCH_REJECTED' }); }
+    }
+    const savedSearchActiveMatch = url.pathname.match(/^\/api\/v1\/my\/saved-searches\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})\/active$/);
+    if (savedSearchActiveMatch && req.method === 'PATCH') {
+      const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
+      if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
+      let body; try { body = await readJson(req); } catch (error) { return send(error.code === 'BODY_TOO_LARGE' ? 413 : 400, { error: error.code === 'BODY_TOO_LARGE' ? 'BODY_TOO_LARGE' : 'INVALID_JSON' }); }
+      if (typeof body?.isActive !== 'boolean') return send(400, { error: 'INVALID_SAVED_SEARCH_STATUS' });
+      const savedSearch = await repository.setSavedSearchActive?.(actor.id, savedSearchActiveMatch[1], body.isActive);
+      return savedSearch ? send(200, { savedSearch }) : send(404, { error: 'SAVED_SEARCH_NOT_FOUND' });
+    }
+    if (savedSearchMatch && req.method === 'DELETE') {
+      const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
+      if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
+      const removed = await repository.deleteSavedSearch?.(actor.id, savedSearchMatch[1]);
+      return removed === undefined ? send(503, { error: 'SAVED_SEARCHES_UNAVAILABLE' }) : send(200, { removed });
+    }
     if (req.method === 'POST' && url.pathname === '/api/v1/my/favorites') {
       const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
       if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });

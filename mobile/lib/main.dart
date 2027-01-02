@@ -252,6 +252,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<List<dynamic>>? _freeLoans;
   Future<List<dynamic>>? _donations;
   Future<List<Map<String, dynamic>>>? _notifications;
+  Future<List<Map<String, dynamic>>>? _savedSearches;
   Future<Map<String, dynamic>>? _swapMatches;
   int _unreadNotifications = 0;
   bool _notificationsInitialized = false;
@@ -271,6 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _freeLoans = widget.api.myFreeLoans();
     _donations = widget.api.myDonations();
     _loadNotifications();
+    _loadSavedSearches(rebuild: false);
     _notificationTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted && !_notificationsLoading) _loadNotifications();
     });
@@ -469,6 +471,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _notificationLabel(Map<String, dynamic> item) {
     final event = (item['payload'] is Map ? (item['payload']['event'] ?? item['eventType']) : item['eventType'])?.toString() ?? 'MISE_A_JOUR';
+    if (event == 'SAVED_SEARCH_MATCH') {
+      final title = item['payload'] is Map ? item['payload']['listingTitle']?.toString() : null;
+      return title == null || title.isEmpty ? 'Une nouvelle annonce correspond à une recherche sauvegardée.' : 'Nouvelle annonce correspondant à votre recherche : $title';
+    }
     const labels = {
       'LISTING_HANDED_OVER': 'Un participant a déclaré la remise d’un bien.',
       'LISTING_RECEIVED': 'La réception d’un bien a été confirmée.',
@@ -498,6 +504,65 @@ class _HomeScreenState extends State<HomeScreen> {
         final id = item['id']?.toString() ?? '';
         final read = item['readAt'] != null;
         return Card(child: ListTile(leading: Icon(read ? Icons.notifications_none : Icons.notifications_active, color: read ? null : Theme.of(context).colorScheme.primary), title: Text(_notificationLabel(item)), subtitle: Text(item['createdAt']?.toString() ?? ''), trailing: read ? const Icon(Icons.done, size: 18) : TextButton(onPressed: id.isEmpty ? null : () => _markNotificationRead(id), child: const Text('Lu'))));
+      }).toList());
+    },
+  );
+
+  void _loadSavedSearches({bool rebuild = true}) {
+    final future = widget.api.savedSearches();
+    if (rebuild && mounted) { setState(() => _savedSearches = future); } else { _savedSearches = future; }
+  }
+
+  Future<void> _saveCurrentSearch() async {
+    final defaultName = _city.text.trim().isNotEmpty ? 'À ' + _city.text.trim() : (_category.text.trim().isNotEmpty ? _category.text.trim() : 'Ma recherche');
+    final nameController = TextEditingController(text: defaultName);
+    final name = await showDialog<String>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Enregistrer cette recherche'),
+      content: TextField(controller: nameController, autofocus: true, maxLength: 80, decoration: const InputDecoration(labelText: 'Nom de la recherche')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Annuler')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, nameController.text.trim()), child: const Text('Enregistrer')),
+      ],
+    ));
+    nameController.dispose();
+    if (name == null) return;
+    try {
+      await widget.api.createSavedSearch(name: name, city: _city.text, category: _category.text, listingMode: _listingModeFilter);
+      _loadSavedSearches();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Recherche enregistrée. Vous serez alerté des nouvelles annonces correspondantes.')));
+    } on TrocApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message == 'INVALID_SAVED_SEARCH' ? 'Ajoutez au moins un critère de recherche.' : 'Impossible d’enregistrer cette recherche.')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Recherches sauvegardées indisponibles.')));
+    }
+  }
+
+  Widget _savedSearchResults() => FutureBuilder<List<Map<String, dynamic>>>(
+    future: _savedSearches,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()));
+      if (snapshot.hasError) return const ListTile(leading: Icon(Icons.cloud_off), title: Text('Recherches sauvegardées indisponibles'));
+      final items = snapshot.data ?? [];
+      if (items.isEmpty) return const ListTile(leading: Icon(Icons.search), title: Text('Aucune recherche sauvegardée'), subtitle: Text('Enregistrez une recherche depuis Découvrir pour recevoir des alertes.'));
+      return Column(children: items.map((item) {
+        final id = item['id']?.toString() ?? '';
+        final active = item['isActive'] == true;
+        final criteria = [item['city'], item['category'], item['listingType'], item['listingMode']].where((value) => value != null && value.toString().isNotEmpty).join(' · ');
+        return Card(child: ListTile(
+          leading: const Icon(Icons.notifications_active_outlined),
+          title: Text(item['name']?.toString() ?? 'Recherche'),
+          subtitle: Text(criteria),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Switch(value: active, onChanged: id.isEmpty ? null : (value) async {
+              try { await widget.api.setSavedSearchActive(id, value); _loadSavedSearches(); }
+              catch (_) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Impossible de modifier cette alerte.'))); }
+            }),
+            IconButton(tooltip: 'Supprimer la recherche', onPressed: id.isEmpty ? null : () async {
+              try { await widget.api.deleteSavedSearch(id); _loadSavedSearches(); }
+              catch (_) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Impossible de supprimer cette recherche.'))); }
+            }, icon: const Icon(Icons.delete_outline)),
+          ]),
+        ));
       }).toList());
     },
   );
@@ -1807,7 +1872,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 10),
         Wrap(spacing: 7, runSpacing: 7, children: [
           for (final entry in const [(1, 'Échanges', Icons.handshake_outlined), (3, 'Prêts contre service', Icons.handshake), (4, 'Prêts gratuits', Icons.inventory_outlined), (5, 'Dons', Icons.volunteer_activism_outlined), (6, 'Alertes', Icons.notifications_outlined), (7, 'Suggestions', Icons.auto_awesome)])
-            ChoiceChip(label: Text(entry.$2), avatar: Icon(entry.$3, size: 17), selected: _tab == entry.$1, onSelected: (_) { setState(() => _tab = entry.$1); if (_soundEnabled) TrocSound.play(TrocSoundCue.tap); if (entry.$1 == 6) _loadNotifications(); if (entry.$1 == 7) _loadSwapMatches(); }),
+            ChoiceChip(label: Text(entry.$2), avatar: Icon(entry.$3, size: 17), selected: _tab == entry.$1, onSelected: (_) { setState(() => _tab = entry.$1); if (_soundEnabled) TrocSound.play(TrocSoundCue.tap); if (entry.$1 == 6) { _loadNotifications(); _loadSavedSearches(); } if (entry.$1 == 7) _loadSwapMatches(); }),
         ]),
         const SizedBox(height: 14),
       ],
@@ -1827,6 +1892,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 8), TextField(controller: _category, textInputAction: TextInputAction.search, decoration: const InputDecoration(labelText: 'Catégorie', prefixIcon: Icon(Icons.category_outlined), border: OutlineInputBorder()), onSubmitted: (_) => _loadListings()),
         const SizedBox(height: 8), DropdownButtonFormField<String>(value: _listingModeFilter, decoration: const InputDecoration(labelText: 'Mode', border: OutlineInputBorder()), items: const [DropdownMenuItem(value: '', child: Text('Tous les modes')), DropdownMenuItem(value: 'EXCHANGE', child: Text('Échange')), DropdownMenuItem(value: 'DONATION', child: Text('Don gratuit')), DropdownMenuItem(value: 'LOAN_FOR_SERVICE', child: Text('Prêt contre service')), DropdownMenuItem(value: 'LOAN_FREE', child: Text('Prêt gratuit'))], onChanged: (value) { setState(() => _listingModeFilter = value ?? ''); _loadListings(); }),
         const SizedBox(height: 8), Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: _loadListings, icon: const Icon(Icons.search), label: const Text('Rechercher'))),
+        Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: _saveCurrentSearch, icon: const Icon(Icons.notifications_active_outlined), label: const Text('Enregistrer cette recherche'))),
         const SizedBox(height: 12), _listingResults(),
       ] else if (_tab == 1 && _space == 3) ...[
         Text('Mes échanges', style: Theme.of(context).textTheme.titleLarge), const SizedBox(height: 8), _exchangeResults(),
@@ -1852,6 +1918,10 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(children: [Expanded(child: Text('Notifications', style: Theme.of(context).textTheme.titleLarge)), if (_unreadNotifications > 0) Chip(label: Text('$_unreadNotifications non lue(s)'))]),
         Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: _unreadNotifications == 0 ? null : _markAllNotificationsRead, icon: const Icon(Icons.done_all), label: const Text('Tout marquer comme lu'))),
         _notificationResults(),
+        const SizedBox(height: 20),
+        Text('Mes recherches sauvegardées', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        _savedSearchResults(),
       ] else if (_tab == 7 && _space == 3) ...[
         Row(children: [Expanded(child: Text('Suggestions intelligentes', style: Theme.of(context).textTheme.titleLarge)), IconButton(onPressed: _loadSwapMatches, icon: const Icon(Icons.refresh))]),
         const Text('TROC recherche des échanges directs et des chaînes de 3 à 4 participants. Les suggestions ne valent jamais accord : chacun décide librement.'),
@@ -1869,7 +1939,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (value == 4) _tab = 2;
       });
       if (_soundEnabled) TrocSound.play(TrocSoundCue.tap);
-      if (value == 3 && _tab == 6) _loadNotifications();
+      if (value == 3 && _tab == 6) { _loadNotifications(); _loadSavedSearches(); }
       if (value == 3 && _tab == 7) _loadSwapMatches();
     }, destinations: [
       const NavigationDestination(icon: Icon(Icons.search), label: 'Découvrir'),

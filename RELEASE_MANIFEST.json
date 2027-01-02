@@ -233,9 +233,14 @@
       "sha256": "d4061dfdf5fa85ce05619a38b0882c7ebf8ed501cdc1747622360303f921a5c8"
     },
     {
+      "path": "database/migrations/041_saved_listing_searches.sql",
+      "size": 3318,
+      "sha256": "f9acbb6cffb69c36933d2179a50d16bd08af1b7e027debbd258411d85395aa32"
+    },
+    {
       "path": "database/operations/postgres-runtime-role.sql",
-      "size": 5064,
-      "sha256": "986d0f7a6f7f406b4d354308f458b8728c170d79a52350f52bceff28af9459cb"
+      "size": 5168,
+      "sha256": "f76d495cc324a85b1c534ab87e6b93229f5f7b33629d1bfbab160901cc2bafa2"
     },
     {
       "path": "docker-compose.yml",
@@ -483,6 +488,11 @@
       "sha256": "8446143034d01f0ad3928a14793b219c9534f208610400eb0b5627be5ee040a1"
     },
     {
+      "path": "mobile/android/app/src/main/res/drawable-v21/launch_background.xml",
+      "size": 275,
+      "sha256": "44e490094d3ea83a96da8a7c3b0ec8c69509e74618ff9d09a5bf5f6d4133d582"
+    },
+    {
       "path": "mobile/android/app/src/main/res/drawable/launch_background.xml",
       "size": 275,
       "sha256": "44e490094d3ea83a96da8a7c3b0ec8c69509e74618ff9d09a5bf5f6d4133d582"
@@ -496,11 +506,6 @@
       "path": "mobile/android/app/src/main/res/drawable/troc_mark_splash.xml",
       "size": 1144,
       "sha256": "6bfc47a0ed4db4da923234892257366fc3f301ea5b8f5d105151dd7bb65ecbbd"
-    },
-    {
-      "path": "mobile/android/app/src/main/res/drawable-v21/launch_background.xml",
-      "size": 275,
-      "sha256": "44e490094d3ea83a96da8a7c3b0ec8c69509e74618ff9d09a5bf5f6d4133d582"
     },
     {
       "path": "mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
@@ -528,6 +533,11 @@
       "sha256": "3c34e1f298d0c9ea3455d46db6b7759c8211a49e9ec6e44b635fc5c87dfb4180"
     },
     {
+      "path": "mobile/android/app/src/main/res/values-night/styles.xml",
+      "size": 995,
+      "sha256": "8c5bad5152f217e837519f9c15211d19f39bd45f5f67faf6dd81cb4b299e518f"
+    },
+    {
       "path": "mobile/android/app/src/main/res/values/styles.xml",
       "size": 996,
       "sha256": "937d7c82f539c72eb94fd3a3773f29b3d3fef1997213c92cb632298cedf4bda9"
@@ -536,11 +546,6 @@
       "path": "mobile/android/app/src/main/res/values/troc_colors.xml",
       "size": 109,
       "sha256": "d819194f9dc18774c72cb8c44278631b40d81e40017ce894d44717944c304afd"
-    },
-    {
-      "path": "mobile/android/app/src/main/res/values-night/styles.xml",
-      "size": 995,
-      "sha256": "8c5bad5152f217e837519f9c15211d19f39bd45f5f67faf6dd81cb4b299e518f"
     },
     {
       "path": "mobile/android/app/src/profile/AndroidManifest.xml",
@@ -553,14 +558,14 @@
       "sha256": "6a26dba2cb8dfba1e74f540b0d17a89d96c1301d3c3bfda14348bed257fddcba"
     },
     {
-      "path": "mobile/android/gradle/wrapper/gradle-wrapper.properties",
-      "size": 202,
-      "sha256": "b6af85f4d33860b32baaa0b95368061157e4374b190b81cb658f8757b2db88df"
-    },
-    {
       "path": "mobile/android/gradle.properties",
       "size": 300,
       "sha256": "0f82b18017fba6bb5ce3aa4b2d1a00c9382fc8aae7b1d9326e44b18abd66d80b"
+    },
+    {
+      "path": "mobile/android/gradle/wrapper/gradle-wrapper.properties",
+      "size": 202,
+      "sha256": "b6af85f4d33860b32baaa0b95368061157e4374b190b81cb658f8757b2db88df"
     },
     {
       "path": "mobile/android/settings.gradle.kts",
@@ -569,13 +574,13 @@
     },
     {
       "path": "mobile/lib/main.dart",
-      "size": 140273,
-      "sha256": "b22592773b548a5771d2964e2c1c22bdb8ac8edb69e6c1625f40065b47a81c8e"
+      "size": 145133,
+      "sha256": "6e21d3ad763a3935a1f7428179c51f407f5c149e6498c34a50b31512297b00a0"
     },
     {
       "path": "mobile/lib/src/api_client.dart",
-      "size": 23571,
-      "sha256": "e9972fe00f7c4232d01568d29a2ac04ac73f7679d6439fca9b6226d4c650fbab"
+      "size": 25365,
+      "sha256": "31d7dbb528c2817667274e3409979f646ceada5643e4cc99fd965560e45ba9cd"
     },
     {
       "path": "mobile/lib/src/demo_screen.dart",
@@ -789,8 +794,8 @@
     },
     {
       "path": "src/http/app.js",
-      "size": 82324,
-      "sha256": "c9a072ea8884767e01a279b2fbeb74b6090215bae19cfcecc77db3714850ad84"
+      "size": 86057,
+      "sha256": "f589d82fa29cd3321fca77bfac07e26150430a10a5fc254ae78ac593010b326a"
     },
     {
       "path": "src/neon-function.js",
@@ -824,8 +829,8 @@
     },
     {
       "path": "src/repositories/memory-repository.js",
-      "size": 26788,
-      "sha256": "3cd1b91e4fc2c004e537ccb3c852d497ce3ffb6216c313687b112d9a5514b6fe"
+      "size": 30609,
+      "sha256": "9241d3ba452498d8f8b36bc4656e5a46b8c2e1f9c9b76d3f5e9663c8ddc2177d"
     },
     {
       "path": "src/repositories/postgres-auth-repository.js",
@@ -888,6 +893,11 @@
       "sha256": "787f4fb844a6786543889b06829f30bdc5c099cc092ce253e1c7bd8672268957"
     },
     {
+      "path": "src/repositories/postgres-saved-searches.js",
+      "size": 3522,
+      "sha256": "15244b6706ae484285e382040747f3dffb1021d4e3579fe51032f3a02ef942bd"
+    },
+    {
       "path": "src/repositories/postgres-swap-feedback.js",
       "size": 1639,
       "sha256": "73fac606f0d3139f3ba1fe27dd322c528a1225326484fd3b34d53d32204e7fed"
@@ -924,8 +934,8 @@
     },
     {
       "path": "src/server.js",
-      "size": 7292,
-      "sha256": "1d4b2bde4bf24f8fb264aa1019bc87507ff67adc8da7665a2cdaea8eaa85d599"
+      "size": 7437,
+      "sha256": "2d46a7dcb6bd83f41a408330c2f9e0a1d2f4a6c5fef49dd6432ea1fd48c93c89"
     },
     {
       "path": "src/services/http-notification-provider.js",
@@ -1293,6 +1303,11 @@
       "sha256": "f0102f5d85b876fc824b5deefb672c9fb99893ad40721d829ec0b12bffed5af8"
     },
     {
+      "path": "tests/mobile-saved-searches-contract.test.mjs",
+      "size": 1400,
+      "sha256": "255376843a476a2b6149e7dbe165f169ef836e1efe511415dfdfb0e9a069d3c0"
+    },
+    {
       "path": "tests/mobile-swap-matches-contract.test.mjs",
       "size": 2544,
       "sha256": "cbdc41ad3056ca967274b6eecdede73657f5f834fd2d5cfefe8e566785deab2c"
@@ -1428,6 +1443,11 @@
       "sha256": "dd9b9ffe1cf2f5e0369cdbe4d7cf74a757297aa3c714001a2b37b407e07042eb"
     },
     {
+      "path": "tests/postgres-saved-searches.test.mjs",
+      "size": 1984,
+      "sha256": "2eda3e5f06278f8f6013894ebadf25f3bf06c8b27a37bb58af917c6d9c9ee814"
+    },
+    {
       "path": "tests/postgres-swap-feedback.test.mjs",
       "size": 1382,
       "sha256": "439731eab8a380389dbe04708fd59744857d7b7fb91ef28bc3f8ac1344eb380e"
@@ -1451,6 +1471,11 @@
       "path": "tests/release-version-contract.test.mjs",
       "size": 1234,
       "sha256": "e812c7db58a48d410fb28626f33aad42907610836beb2467d3008a5d318b28b6"
+    },
+    {
+      "path": "tests/saved-searches-http.test.mjs",
+      "size": 4989,
+      "sha256": "602b91c0522f7d6de396db23836cc3b3b69b2a8c5bdfd7fc0d930647c0c75e3a"
     },
     {
       "path": "tests/scheduled-tasks.test.mjs",
