@@ -29,3 +29,12 @@ test('only the listing owner can retrieve private photo storage metadata for pre
   assert.equal(await repository.getOwnerListingPhoto('intruder', listing.id, 'photo-private'), null);
   assert.equal(await repository.getOwnerListingPhoto('owner', listing.id, 'other-listing', 'photo-private'), null);
 });
+
+test('public listing search chooses the first approved photo and ignores pending photos', async () => {
+  const repository = createMemoryRepository({
+    listings:[{ ...listing, createdAt:new Date(0).toISOString() }],
+    listingPhotos:[photo('photo-pending',0), photo('photo-approved-later',2), photo('photo-approved-first',1)],
+  });
+  const results = await repository.searchListings();
+  assert.equal(results[0].coverPhotoId, 'photo-approved-first');
+});
