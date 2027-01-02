@@ -1145,9 +1145,30 @@ class _HomeScreenState extends State<HomeScreen> {
         final value = item is Map ? item : <String, dynamic>{};
         final title = value['title']?.toString() ?? 'Annonce sans titre';
         final description = value['description']?.toString() ?? '';
+        final coverPhotoId = value['coverPhotoId']?.toString() ?? '';
         final metadata = [value['city'], value['category'], value['listingType']].where((v) => v != null && v.toString().isNotEmpty).join(' · ');
+        final leading = coverPhotoId.isEmpty
+            ? const CircleAvatar(child: Icon(Icons.swap_horiz))
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  Uri.parse(widget.api.baseUrl).resolve('/api/v1/listing-photos/${Uri.encodeComponent(coverPhotoId)}').toString(),
+                  width: 64,
+                  height: 64,
+                  fit: BoxFit.cover,
+                  cacheWidth: 192,
+                  cacheHeight: 192,
+                  frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
+                      wasSynchronouslyLoaded || frame != null
+                          ? child
+                          : Container(width: 64, height: 64, color: Theme.of(context).colorScheme.surfaceContainerHighest),
+                  errorBuilder: (context, error, stackTrace) =>
+                      Container(width: 64, height: 64, color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        child: const Icon(Icons.image_not_supported_outlined)),
+                ),
+              );
         return Card(child: ListTile(
-          leading: const CircleAvatar(child: Icon(Icons.swap_horiz)),
+          leading: leading,
           title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
           subtitle: Text([metadata, description].where((v) => v.isNotEmpty).join('\n'), maxLines: 3, overflow: TextOverflow.ellipsis),
           isThreeLine: description.isNotEmpty,
