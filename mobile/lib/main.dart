@@ -871,6 +871,45 @@ class _HomeScreenState extends State<HomeScreen> {
       final meta = [modeLabel, value['listingType'], value['category'], value['city']].where((v) => v != null && v.toString().isNotEmpty).join(' · ');
       final amount = value['estimatedValue'];
       return SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), child: ListView(shrinkWrap: true, children: [
+        if (value['id'] != null) FutureBuilder<List<Map<String, dynamic>>>(
+          future: widget.api.publicListingPhotos(value['id'].toString()),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const SizedBox(height: 176, child: Center(child: CircularProgressIndicator()));
+            }
+            final photos = snapshot.data ?? const <Map<String, dynamic>>[];
+            if (photos.isEmpty) return const SizedBox.shrink();
+            return SizedBox(
+              height: 208,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: photos.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  final photoId = photos[index]['id']?.toString() ?? '';
+                  if (photoId.isEmpty) return const SizedBox.shrink();
+                  final photoUrl = Uri.parse(widget.api.baseUrl)
+                      .resolve('/api/v1/listing-photos/${Uri.encodeComponent(photoId)}');
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.network(
+                      photoUrl.toString(),
+                      width: 260,
+                      height: 208,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 260,
+                        height: 208,
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        child: const Icon(Icons.broken_image_outlined),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
         Text(title, style: Theme.of(context).textTheme.headlineSmall),
         if (meta.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(meta, style: Theme.of(context).textTheme.labelLarge)),
         if (amount != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Valeur indicative : $amount ${value['currency'] ?? 'MAD'}')),
