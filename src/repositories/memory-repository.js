@@ -102,6 +102,11 @@ export function createMemoryRepository(seed = {}) {
       if (!listing || listing.ownerUserId !== ownerUserId || !photo || photo.listingId !== listingId) return null;
       return { storageKey: photo.storageKey, contentType: photo.contentType, byteSize: photo.byteSize };
     },
+    async listPublicListingPhotos(listingId) {
+      const listing = listings.get(listingId);
+      if (!listing || listing.status !== 'PUBLISHED' || !(await this.isUserActive(listing.ownerUserId))) return null;
+      return [...listingPhotos.values()].filter(p => p.listingId === listingId && p.moderationStatus === 'APPROVED').sort((a,b) => a.position-b.position || a.id.localeCompare(b.id)).map(p => ({ id:p.id, position:p.position, contentType:p.contentType }));
+    },
     async getPublicListingPhoto(photoId) {
       const photo = listingPhotos.get(photoId); if (!photo || photo.moderationStatus !== 'APPROVED') return null;
       const listing = listings.get(photo.listingId); if (!listing || listing.status !== 'PUBLISHED' || !(await this.isUserActive(listing.ownerUserId))) return null;
