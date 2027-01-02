@@ -19,10 +19,10 @@ function request(handler, { method='GET', url='/', token, bytes, contentType }={
   setImmediate(()=>{if(bytes) req.emit('data',bytes);req.emit('end');});
   return pending.then(()=>({status:res.status,headers:res.headers,body:typeof res.body==='string' && res.body ? JSON.parse(res.body) : res.body}));
 }
-async function setup(){
+async function setup(ownerStatus='ACTIVE'){
   const root=await mkdtemp(join(tmpdir(),'troc-photo-http-'));
   const listing={id:'lst_public',ownerUserId:'owner',listingType:'GOODS',title:'Vélo',description:'Un vélo en bon état.',category:'Sport',city:'Casablanca',status:'PUBLISHED'};
-  const repository=createMemoryRepository({listings:[listing]});
+  const repository=createMemoryRepository({listings:[listing],users:[{id:'owner',accountStatus:ownerStatus,role:'MEMBER'}]});
   const authService={authenticate:async token=>token==='owner-token'?{id:'owner'}:token==='other-token'?{id:'other'}:null};
   const storage=createPrivatePhotoStorage({rootDirectory:root});
   return {root,repository,storage,handler:createHandler({repository,authService,photoStorage:storage})};
@@ -86,6 +86,17 @@ test('public gallery does not expose photos for an unpublished listing', async (
   try {
     const listing = await x.repository.getListing('lst_public');
     await x.repository.updateListingStatus('lst_public', 'owner', 'ARCHIVED');
-    assert.equal((await request(x.handler, { url:'/api/v1/listings/lst_public/photos/public' })).status, 404);
+    const hidden = await request(x.handler, { url:'/api/v1/listings/lst_public/photos/public' });
+    assert.equal(hidden.status, 200);
+    assert.deepEqual(hidden.body.photos, []);
+  } finally { await rm(x.root, { recursive:true, force:true }); }
+});
+
+test('public gallery hides photos when the listing owner account is suspended', async () => {
+  const x = await setup('SUSPENDED');
+  try {
+    const visible = await request(x.handler, { url:'/api/v1/listings/lst_public/photos/public' });
+    assert.equal(visible.status, 200);
+    assert.deepEqual(visible.body.photos, []);
   } finally { await rm(x.root, { recursive:true, force:true }); }
 });
