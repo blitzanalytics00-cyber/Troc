@@ -188,6 +188,12 @@ class TrocApiClient {
     return Map<String, dynamic>.from(listing);
   }
 
+  Future<List<Map<String, dynamic>>> publicListingPhotos(String listingId) async {
+    final result = await _request('GET', '/api/v1/listings/${Uri.encodeComponent(listingId)}/photos/public');
+    final photos = result['photos'];
+    return photos is List ? photos.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList() : <Map<String, dynamic>>[];
+  }
+
   Future<List<Map<String, dynamic>>> listingPhotos(String listingId) async {
     final result = await _request('GET', '/api/v1/listings/${Uri.encodeComponent(listingId)}/photos', authenticated: true);
     final photos = result['photos'];

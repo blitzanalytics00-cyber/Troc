@@ -19,10 +19,10 @@ function request(handler, { method='GET', url='/', token, bytes, contentType }={
   setImmediate(()=>{if(bytes) req.emit('data',bytes);req.emit('end');});
   return pending.then(()=>({status:res.status,headers:res.headers,body:typeof res.body==='string' && res.body ? JSON.parse(res.body) : res.body}));
 }
-async function setup(){
+async function setup(ownerStatus='ACTIVE'){
   const root=await mkdtemp(join(tmpdir(),'troc-photo-http-'));
   const listing={id:'lst_public',ownerUserId:'owner',listingType:'GOODS',title:'Vélo',description:'Un vélo en bon état.',category:'Sport',city:'Casablanca',status:'PUBLISHED'};
-  const repository=createMemoryRepository({listings:[listing]});
+  const repository=createMemoryRepository({listings:[listing],users:[{id:'owner',accountStatus:ownerStatus,role:'MEMBER'}]});
   const authService={authenticate:async token=>token==='owner-token'?{id:'owner'}:token==='other-token'?{id:'other'}:null};
   const storage=createPrivatePhotoStorage({rootDirectory:root});
   return {root,repository,storage,handler:createHandler({repository,authService,photoStorage:storage})};
@@ -62,4 +62,36 @@ test('owner can remove an uploaded photo',async()=>{
     const deleted=await request(x.handler,{method:'DELETE',url:`/api/v1/listings/lst_public/photos/${uploaded.body.photo.id}`,token:'owner-token'});
     assert.equal(deleted.status,204);
   } finally { await rm(x.root,{recursive:true,force:true}); }
+});
+
+test('public gallery returns only approved photos for published active-owner listings', async () => {
+  const x = await setup();
+  try {
+    const uploaded = await request(x.handler,{method:'POST',url:'/api/v1/listings/lst_public/photos',token:'owner-token',bytes:png,contentType:'image/png'});
+    assert.equal(uploaded.status,201);
+    const pending = await request(x.handler,{url:'/api/v1/listings/lst_public/photos/public'});
+    assert.equal(pending.status,200);
+    assert.deepEqual(pending.body.photos,[]);
+    await x.repository.moderateListingPhoto({photoId:uploaded.body.photo.id,moderatorUserId:'moderator',decision:'APPROVED'});
+    const approved = await request(x.handler,{url:'/api/v1/listings/lst_public/photos/public'});
+    assert.equal(approved.status,200);
+    assert.deepEqual(approved.body.photos.map(photo=>photo.id),[uploaded.body.photo.id]);
+    assert.equal('storageKey' in approved.body.photos[0],false);
+  } finally { await rm(x.root,{recursive:true,force:true}); }
+});
+
+test('public gallery hides archived listings and suspended owners', async () => {
+  const archived = await setup();
+  try {
+    await archived.repository.updateListingStatus('lst_public','owner','ARCHIVED');
+    const hidden = await request(archived.handler,{url:'/api/v1/listings/lst_public/photos/public'});
+    assert.equal(hidden.status,200);
+    assert.deepEqual(hidden.body.photos,[]);
+  } finally { await rm(archived.root,{recursive:true,force:true}); }
+  const suspended = await setup('SUSPENDED');
+  try {
+    const hidden = await request(suspended.handler,{url:'/api/v1/listings/lst_public/photos/public'});
+    assert.equal(hidden.status,200);
+    assert.deepEqual(hidden.body.photos,[]);
+  } finally { await rm(suspended.root,{recursive:true,force:true}); }
 });

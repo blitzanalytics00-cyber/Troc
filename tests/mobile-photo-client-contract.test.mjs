@@ -41,3 +41,10 @@ test('public search cards use the approved cover photo identifier and public pho
   assert.match(app, /api\/v1\/listing-photos/);
   assert.match(app, /Image\.network/);
 });
+
+test('listing detail loads approved gallery metadata from the public photo API', () => {
+  assert.match(api, /publicListingPhotos\(String listingId\)/);
+  assert.match(api, /photos\/public/);
+  assert.match(http, /listPublicListingPhotos/);
+  assert.match(app, /publicListingPhotos\(value\['id'\]/);
+});

@@ -574,13 +574,13 @@
     },
     {
       "path": "mobile/lib/main.dart",
-      "size": 149789,
-      "sha256": "ce45056f72e0db2a115943ebab01326920b0f35ca0a52f9d54861b3df37e65bc"
+      "size": 151217,
+      "sha256": "181e4b63aa205b6f8cf4a257720a0050b3124175b0db28bac77e101e0c2dbcfb"
     },
     {
       "path": "mobile/lib/src/api_client.dart",
-      "size": 25418,
-      "sha256": "3f0581daf24b714a5bba9cbf09d56df49d2bec38df7fc46601b439e44f990106"
+      "size": 25789,
+      "sha256": "a856eb6632f313eb97e2bb8ee344630705e1ec9c6a9c5f8e233c0e1292b7c311"
     },
     {
       "path": "mobile/lib/src/demo_screen.dart",
@@ -794,8 +794,8 @@
     },
     {
       "path": "src/http/app.js",
-      "size": 86057,
-      "sha256": "f589d82fa29cd3321fca77bfac07e26150430a10a5fc254ae78ac593010b326a"
+      "size": 86394,
+      "sha256": "234e8e635dba8f9ff720e63b547c6b780fe9ab99bd0b005680d2abb121595311"
     },
     {
       "path": "src/neon-function.js",
@@ -829,8 +829,8 @@
     },
     {
       "path": "src/repositories/memory-repository.js",
-      "size": 30979,
-      "sha256": "e6542cae598126e46f04a769e745886a4f446a82c71cf5334a96d322b5f66cfc"
+      "size": 31451,
+      "sha256": "41027af566596c24fd93d55aa42f0c2008aceb085163be5fc5be2efab7a703b9"
     },
     {
       "path": "src/repositories/postgres-auth-repository.js",
@@ -874,8 +874,8 @@
     },
     {
       "path": "src/repositories/postgres-listing-repository.js",
-      "size": 19169,
-      "sha256": "6f64c437bdab45e4427f780336252699fb299ba205c3af8fec5f8397f67f7c78"
+      "size": 19676,
+      "sha256": "e6fd50eae8f97bb2eb11eb982ca94b38565784bb470fc40499fcbc74085ecc72"
     },
     {
       "path": "src/repositories/postgres-loan-workflow.js",
@@ -1164,8 +1164,8 @@
     },
     {
       "path": "tests/listing-photos-http.test.mjs",
-      "size": 4109,
-      "sha256": "a68b1e06b986197410728c2a1292405d1ecac762579ebfdbbb5c4621896f1f79"
+      "size": 5964,
+      "sha256": "f7d94269fa43c7d09fa675468e9fe947a063ed31d11650d1522e7d2ddfe36f5e"
     },
     {
       "path": "tests/listing-policy.test.mjs",
@@ -1304,8 +1304,8 @@
     },
     {
       "path": "tests/mobile-photo-client-contract.test.mjs",
-      "size": 2068,
-      "sha256": "628c5e97fb2284015c84c5e429640eeca0df568a6a5bfdcfcbacbeef283a8f81"
+      "size": 2373,
+      "sha256": "8f708b3fb67440334a170ed55dc346a3d542a04cf2108765af6c516b75414d27"
     },
     {
       "path": "tests/mobile-saved-searches-contract.test.mjs",
@@ -1409,8 +1409,8 @@
     },
     {
       "path": "tests/postgres-listing-repository.test.mjs",
-      "size": 9138,
-      "sha256": "4aefb5fb81383e6de58ea9cdd7f86ca4505af75d741f5b228b0d6c9ab98b873b"
+      "size": 9753,
+      "sha256": "d7aafccf14f0024320096d27ad01963267891fc11bd408b9d3db538ecbb352bc"
     },
     {
       "path": "tests/postgres-live.integration.test.mjs",

@@ -109,3 +109,13 @@ test('updateListing persists explicit requested item fields', async () => {
  assert.equal(p.calls[1].params[7],'Ordinateur');
  assert.equal(p.calls[1].params[8],'Portable');
 });
+
+test('public listing gallery returns approved photo metadata only for published active-owner listings', async () => {
+ const p=poolWith(()=>({rows:[{id:'photo-1',position:0,content_type:'image/jpeg'}]}));
+ const result=await createPostgresListingRepository(p).listPublicListingPhotos('listing-1');
+ assert.deepEqual(result,[{id:'photo-1',position:0,contentType:'image/jpeg'}]);
+ assert.match(p.calls[0].sql,/p\.moderation_status='APPROVED'/);
+ assert.match(p.calls[0].sql,/l\.status='PUBLISHED'/);
+ assert.match(p.calls[0].sql,/u\.account_status='ACTIVE'/);
+ assert.deepEqual(p.calls[0].params,['listing-1']);
+});

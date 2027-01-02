@@ -120,6 +120,13 @@ export function createPostgresListingRepository(pool) {
       );
       const r=result.rows[0]; return r ? { storageKey:r.object_key, contentType:r.content_type, byteSize:r.byte_size } : null;
     },
+    async listPublicListingPhotos(listingId) {
+      const result = await pool.query(
+        `SELECT p.id, p.position, p.content_type FROM listing_photos p JOIN listings l ON l.id=p.listing_id JOIN users u ON u.id=l.owner_user_id
+         WHERE p.listing_id=$1 AND p.moderation_status='APPROVED' AND l.status='PUBLISHED' AND u.account_status='ACTIVE' ORDER BY p.position, p.id`, [listingId]
+      );
+      return result.rows.map(r => ({ id:r.id, position:r.position, contentType:r.content_type }));
+    },
     async getPublicListingPhoto(photoId) {
       const result = await pool.query(
         `SELECT p.object_key, p.content_type, p.byte_size FROM listing_photos p JOIN listings l ON l.id=p.listing_id JOIN users u ON u.id=l.owner_user_id
