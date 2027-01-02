@@ -174,8 +174,16 @@ export function createPostgresListingRepository(pool) {
       const safeLimit = Math.min(Math.max(Number.parseInt(limit, 10) || 20, 1), 50);
       const safeOffset = Math.max(Number.parseInt(offset, 10) || 0, 0);
       const result = await pool.query(
-        `SELECT l.id, l.owner_user_id, l.listing_type, l.listing_mode, l.loan_service_description, l.title, l.description, l.wanted_title, l.wanted_description, l.category, l.city, l.estimated_value, l.currency, l.status, l.created_at, l.updated_at
-         FROM listings l JOIN users u ON u.id=l.owner_user_id WHERE l.status = 'PUBLISHED' AND u.account_status='ACTIVE'
+        `SELECT l.id, l.owner_user_id, l.listing_type, l.listing_mode, l.loan_service_description, l.title, l.description, l.wanted_title, l.wanted_description, l.category, l.city, l.estimated_value, l.currency, l.status, l.created_at, l.updated_at,
+                cover_photo.id AS cover_photo_id
+         FROM listings l JOIN users u ON u.id=l.owner_user_id
+         LEFT JOIN LATERAL (
+           SELECT p.id FROM listing_photos p
+           WHERE p.listing_id=l.id AND p.moderation_status='APPROVED'
+           ORDER BY p.position ASC, p.created_at ASC, p.id ASC
+           LIMIT 1
+         ) cover_photo ON true
+         WHERE l.status = 'PUBLISHED' AND u.account_status='ACTIVE'
            AND ($1::text IS NULL OR position(lower(trim($1)) in lower(l.city)) > 0)
            AND ($2::text IS NULL OR position(lower(trim($2)) in lower(l.category)) > 0)
            AND ($3::text IS NULL OR l.listing_type = $3)
@@ -248,4 +256,4 @@ export function createPostgresListingRepository(pool) {
   };
 }
 function mapProfile(r) { return { userId: r.user_id, displayName: r.display_name, bio: r.bio, city: r.city, visibility: r.visibility, createdAt: r.created_at, updatedAt: r.updated_at }; }
-function mapListing(r) { return { id: r.id, ownerUserId: r.owner_user_id, listingType: r.listing_type, listingMode: r.listing_mode ?? 'EXCHANGE', loanServiceDescription: r.loan_service_description ?? null, title: r.title, description: r.description, offerDescription: r.description, wantedTitle: r.wanted_title ?? null, wantedDescription: r.wanted_description ?? null, category: r.category, city: r.city, estimatedValue: r.estimated_value, currency: r.currency, status: r.status, createdAt: r.created_at, updatedAt: r.updated_at }; }
+function mapListing(r) { return { id: r.id, ownerUserId: r.owner_user_id, listingType: r.listing_type, listingMode: r.listing_mode ?? 'EXCHANGE', loanServiceDescription: r.loan_service_description ?? null, title: r.title, description: r.description, offerDescription: r.description, wantedTitle: r.wanted_title ?? null, wantedDescription: r.wanted_description ?? null, category: r.category, city: r.city, estimatedValue: r.estimated_value, currency: r.currency, status: r.status, createdAt: r.created_at, updatedAt: r.updated_at, coverPhotoId: r.cover_photo_id ?? null }; }

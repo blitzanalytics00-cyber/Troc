@@ -23,6 +23,16 @@ test('public search uses case-insensitive partial city and category matching', a
  assert.match(p.calls[0].sql,/position\(lower\(trim\(\$2\)\) in lower\(l\.category\)\) > 0/);
  assert.deepEqual(p.calls[0].params,['casa','sport',null,null,20,0]);
 });
+test('public search selects the first approved cover photo without exposing pending photos', async () => {
+ const p=poolWith(()=>({rows:[{id:'l1',owner_user_id:'u1',listing_type:'GOODS',listing_mode:'EXCHANGE',title:'Vélo',description:'Vélo en bon état',category:'Sport',city:'Casablanca',currency:'MAD',status:'PUBLISHED',cover_photo_id:'photo-approved'}]}));
+ const result=await createPostgresListingRepository(p).searchListings({city:'casa'});
+ assert.equal(result[0].coverPhotoId,'photo-approved');
+ assert.match(p.calls[0].sql,/LEFT JOIN LATERAL/);
+ assert.match(p.calls[0].sql,/p\.moderation_status='APPROVED'/);
+ assert.match(p.calls[0].sql,/ORDER BY p\.position ASC, p\.created_at ASC, p\.id ASC/);
+ assert.match(p.calls[0].sql,/l\.status = 'PUBLISHED' AND u\.account_status='ACTIVE'/);
+});
+
 test('masque un profil privé à un visiteur non propriétaire', async () => { const p=poolWith((sql,params)=>({rows:[]})); const result=await createPostgresListingRepository(p).getProfile('u1','u2'); assert.equal(result,null); assert.match(p.calls[0].sql,/visibility = 'PUBLIC' OR user_id = \$2/); });
 test('refuse le changement de statut sans correspondance propriétaire-annonce', async () => { const p=poolWith(()=>({rows:[]})); await assert.rejects(createPostgresListingRepository(p).updateListingStatus('l1','u2','ARCHIVED'),/LISTING_NOT_FOUND_OR_FORBIDDEN/); assert.deepEqual(p.calls[0].params,['l1','u2','ARCHIVED']); });
 

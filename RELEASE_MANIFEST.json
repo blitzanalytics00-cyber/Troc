@@ -574,8 +574,8 @@
     },
     {
       "path": "mobile/lib/main.dart",
-      "size": 148634,
-      "sha256": "47faa2ef229d6ea01ac8515715fac54aa8b73d57f3bbc243ffa57f2148e3130d"
+      "size": 149789,
+      "sha256": "ce45056f72e0db2a115943ebab01326920b0f35ca0a52f9d54861b3df37e65bc"
     },
     {
       "path": "mobile/lib/src/api_client.dart",
@@ -829,8 +829,8 @@
     },
     {
       "path": "src/repositories/memory-repository.js",
-      "size": 30658,
-      "sha256": "44d66575ab817b9647d309eb46d0f33d58016db4ce84d041cd07bab12243d214"
+      "size": 30979,
+      "sha256": "e6542cae598126e46f04a769e745886a4f446a82c71cf5334a96d322b5f66cfc"
     },
     {
       "path": "src/repositories/postgres-auth-repository.js",
@@ -874,8 +874,8 @@
     },
     {
       "path": "src/repositories/postgres-listing-repository.js",
-      "size": 18813,
-      "sha256": "ed729de50167202f1457bc9e04e4276cbba7b9c7cf01f6707b34079aa9a0609f"
+      "size": 19169,
+      "sha256": "6f64c437bdab45e4427f780336252699fb299ba205c3af8fec5f8397f67f7c78"
     },
     {
       "path": "src/repositories/postgres-loan-workflow.js",
@@ -1154,8 +1154,8 @@
     },
     {
       "path": "tests/listing-photo-gallery.test.mjs",
-      "size": 2385,
-      "sha256": "8cff147f319afb681977dd5b15a1592882b51d39d0c90858d1909f84f475d901"
+      "size": 2844,
+      "sha256": "607e12f2a01b9116db99d67c139483fc1fa3450b799efff354f3d56dba0ab00b"
     },
     {
       "path": "tests/listing-photo-policy.test.mjs",
@@ -1304,8 +1304,8 @@
     },
     {
       "path": "tests/mobile-photo-client-contract.test.mjs",
-      "size": 1837,
-      "sha256": "f0102f5d85b876fc824b5deefb672c9fb99893ad40721d829ec0b12bffed5af8"
+      "size": 2068,
+      "sha256": "628c5e97fb2284015c84c5e429640eeca0df568a6a5bfdcfcbacbeef283a8f81"
     },
     {
       "path": "tests/mobile-saved-searches-contract.test.mjs",
@@ -1409,8 +1409,8 @@
     },
     {
       "path": "tests/postgres-listing-repository.test.mjs",
-      "size": 8335,
-      "sha256": "de1d9b94e229a91163a876813cf2f1250e618c2d9dd306bbe50d6733283c8a1e"
+      "size": 9138,
+      "sha256": "4aefb5fb81383e6de58ea9cdd7f86ca4505af75d741f5b228b0d6c9ab98b873b"
     },
     {
       "path": "tests/postgres-live.integration.test.mjs",
