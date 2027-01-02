@@ -1,7 +1,7 @@
 # TROC — audit UX de l'application membre
 
 Date de l'audit : 2 janvier 2027  
-Base examinée : `main` — `5af79b9699b22b937305beff7fa622cfd0d0886d`  
+Base examinée : `main` avant intégration des brouillons — `5af79b9699b22b937305beff7fa622cfd0d0886d` ; `main` actuel après fusion — `fd30037d27f54222c1ca3e907dfbcb9612cc92e9`  
 Périmètre : lecture du code Flutter existant, sans modification de l'application.
 
 ## 1. Navigation générale
@@ -70,7 +70,7 @@ Créer une fiche plus visuelle avec galerie, bloc « Ce que je propose », bloc 
 ### Acquis constatés
 Le formulaire distingue quatre modes : échange, don gratuit, prêt contre service, prêt gratuit. Il adapte certains champs au mode choisi et valide les informations avant envoi.
 
-La PR #11 ajoute le statut brouillon, la reprise et la publication explicite. Au contrôle du 2 janvier 2027, le workflow GitHub associé au commit `b6ff80f4c7d2133763024ba61122edac8fe6f66c` est terminé avec succès sur ses trois jobs : analyse/tests Flutter et APK démo ; tests serveur, intégration PostgreSQL isolée et manifeste ; build du conteneur. La PR reste ouverte en brouillon et non fusionnée. Son état GitHub est `mergeable: true`. Ne pas présenter les brouillons comme déjà disponibles sur `main`.
+La PR #11 ajoute le statut brouillon, la reprise et la publication explicite. Au contrôle du 2 janvier 2027, le workflow GitHub associé au commit `b6ff80f4c7d2133763024ba61122edac8fe6f66c` est terminé avec succès sur ses trois jobs : analyse/tests Flutter et APK démo ; tests serveur, intégration PostgreSQL isolée et manifeste ; build du conteneur. La PR #11 a ensuite été marquée prête à être examinée puis fusionnée dans `main` le 2 janvier 2027 : merge commit `fd30037d27f54222c1ca3e907dfbcb9612cc92e9`. Les brouillons sont désormais intégrés à `main`. La limite reste : les champs obligatoires doivent être remplis avant l'enregistrement du brouillon.
 
 ### Frictions observées
 - Le formulaire est un long formulaire vertical dans une seule boîte de dialogue.
@@ -121,7 +121,7 @@ Créer une visualisation de chaîne en étapes, avec pour chaque participant : a
 | P1 | Fiche d'annonce visuelle avec galerie et profil public | Moyen | API photos et profil |
 | P1 | Véritable espace Profil, en conservant Mes annonces | Moyen | Routes profil existantes |
 | P2 | Clarifier les sous-sections Activité et séparer alertes/recherches | Faible | État de navigation |
-| P2 | Formulaire de publication guidé en étapes | Moyen | Revue/fusion de la PR #11 |
+| P2 | Formulaire de publication guidé en étapes | Moyen | Fonction brouillon maintenant fusionnée ; amélioration UX indépendante |
 | P2 | Vue graphique des chaînes SWAP | Moyen | Données de correspondance et contrats existants |
 
 ## 8. Règles de réalisation
