@@ -1153,17 +1153,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
                   Uri.parse(widget.api.baseUrl).resolve('/api/v1/listing-photos/${Uri.encodeComponent(coverPhotoId)}').toString(),
-                  width: 64,
-                  height: 64,
+                  width: 56,
+                  height: 56,
                   fit: BoxFit.cover,
-                  cacheWidth: 192,
-                  cacheHeight: 192,
+                  cacheWidth: 168,
+                  cacheHeight: 168,
                   frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
                       wasSynchronouslyLoaded || frame != null
                           ? child
-                          : Container(width: 64, height: 64, color: Theme.of(context).colorScheme.surfaceContainerHighest),
+                          : Container(width: 56, height: 56, color: Theme.of(context).colorScheme.surfaceContainerHighest),
                   errorBuilder: (context, error, stackTrace) =>
-                      Container(width: 64, height: 64, color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      Container(width: 56, height: 56, color: Theme.of(context).colorScheme.surfaceContainerHighest,
                         child: const Icon(Icons.image_not_supported_outlined)),
                 ),
               );
