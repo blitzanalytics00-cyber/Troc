@@ -245,7 +245,7 @@ class TrocApiClient {
     }
   }
 
-  Future<Map<String, dynamic>> createListing({required String listingType, String listingMode = 'EXCHANGE', String? loanServiceDescription, String? wantedTitle, String? wantedDescription, required String title, required String description, required String category, required String city, num? estimatedValue}) async {
+  Future<Map<String, dynamic>> createListing({required String listingType, String listingMode = 'EXCHANGE', String? loanServiceDescription, String? wantedTitle, String? wantedDescription, required String title, required String description, required String category, required String city, num? estimatedValue, String status = 'PUBLISHED'}) async {
     final result = await _request('POST', '/api/v1/listings', authenticated: true, body: {
       'listingType': listingType,
       'listingMode': listingMode,
@@ -257,6 +257,7 @@ class TrocApiClient {
       'category': category,
       'city': city,
       if (estimatedValue != null) 'estimatedValue': estimatedValue,
+      'status': status,
     });
     final listing = result['listing'];
     if (listing is! Map) throw const TrocApiException('INVALID_LISTING_RESPONSE', 502);
