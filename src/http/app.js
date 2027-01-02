@@ -630,7 +630,7 @@ export function createHandler({ repository, authService, photoStorage = null, se
       const actor = await authService.authenticate(readBearer(req) ?? readCookie(req.headers?.cookie, 'troc_session'));
       if (!actor) return send(401, { error: 'AUTHENTICATION_REQUIRED' });
       const photos = await repository.listOwnerListingPhotos?.(actor.id, decodeURIComponent(listingPhotoCollection[1]));
-      return photos === null || photos === undefined ? send(404, { error: 'LISTING_NOT_FOUND' }) : send(200, { photos });
+      return send(200, { photos: photos ?? [] });
     }
     const photoOrderMatch = url.pathname.match(/^\/api\/v1\/listings\/([^/]+)\/photos\/order$/);
     if (req.method === 'PUT' && photoOrderMatch) {
