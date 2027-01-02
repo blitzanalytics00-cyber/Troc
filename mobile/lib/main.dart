@@ -890,7 +890,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Future<void> _publishListing({bool saveAsDraft = false}) async {
+  Future<void> _publishListing() async {
     final formKey = GlobalKey<FormState>();
     final title = TextEditingController();
     final description = TextEditingController();
@@ -904,7 +904,7 @@ class _HomeScreenState extends State<HomeScreen> {
     String mode = 'EXCHANGE';
     bool busy = false;
     await showDialog<void>(context: context, builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
-      title: Text(saveAsDraft ? 'Enregistrer un brouillon' : 'Publier une annonce'),
+      title: const Text('Publier une annonce'),
       content: SizedBox(width: 440, child: Form(key: formKey, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
         DropdownButtonFormField<String>(value: mode, decoration: const InputDecoration(labelText: 'Nature de la proposition'), items: const [DropdownMenuItem(value: 'EXCHANGE', child: Text('Échanger')), DropdownMenuItem(value: 'DONATION', child: Text('Donner gratuitement, sans contrepartie')), DropdownMenuItem(value: 'LOAN_FOR_SERVICE', child: Text('Prêter un bien contre un service')), DropdownMenuItem(value: 'LOAN_FREE', child: Text('Prêter gratuitement, avec restitution'))], onChanged: busy ? null : (v) => setDialogState(() { mode = v ?? 'EXCHANGE'; if (mode == 'LOAN_FREE' || mode == 'LOAN_FOR_SERVICE') type = 'GOODS'; })),
         DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'Type'), items: [const DropdownMenuItem(value: 'GOODS', child: Text('Bien')), if (mode != 'LOAN_FREE' && mode != 'LOAN_FOR_SERVICE') const DropdownMenuItem(value: 'SERVICE', child: Text('Service'))], onChanged: busy || mode == 'LOAN_FREE' || mode == 'LOAN_FOR_SERVICE' ? null : (v) => setDialogState(() => type = v ?? 'GOODS')),
@@ -924,7 +924,7 @@ class _HomeScreenState extends State<HomeScreen> {
         try {
           await widget.api.createListing(listingType: type, listingMode: mode, wantedTitle: mode == 'EXCHANGE' ? wantedTitle.text.trim() : null, wantedDescription: mode == 'EXCHANGE' ? wantedDescription.text.trim() : null, loanServiceDescription: mode == 'LOAN_FOR_SERVICE' ? loanService.text.trim() : null, title: title.text.trim(), description: description.text.trim(), category: category.text.trim(), city: city.text.trim(), estimatedValue: estimated.text.trim().isEmpty ? null : num.parse(estimated.text.trim()), status: 'DRAFT');
           if (dialogContext.mounted) Navigator.pop(dialogContext);
-          if (mounted) { setState(() { _myListings = widget.api.myListings(); _listings = widget.api.searchListings(city: _city.text, category: _category.text, listingMode: _listingModeFilter.isEmpty ? null : _listingModeFilter); }); ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: const Text('Brouillon enregistré. Vous pourrez le reprendre dans Mes annonces.'))); }
+          if (mounted) { setState(() { _myListings = widget.api.myListings(); _listings = widget.api.searchListings(city: _city.text, category: _category.text, listingMode: _listingModeFilter.isEmpty ? null : _listingModeFilter); }); ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('Brouillon enregistré. Vous pourrez le reprendre dans Mes annonces.'))); }
         } on TrocApiException catch (e) {
           setDialogState(() => busy = false);
           if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text('Publication impossible : ${e.message}')));
