@@ -188,31 +188,6 @@ class TrocApiClient {
     return Map<String, dynamic>.from(listing);
   }
 
-  Future<Map<String, dynamic>> publicListing(String listingId) async {
-    final result = await _request('GET', '/api/v1/listings/${Uri.encodeComponent(listingId)}');
-    final listing = result['listing'];
-    final ownerProfile = result['ownerProfile'];
-    if (listing is! Map) throw const TrocApiException('INVALID_LISTING_RESPONSE', 502);
-    return {
-      'listing': Map<String, dynamic>.from(listing),
-      if (ownerProfile is Map) 'ownerProfile': Map<String, dynamic>.from(ownerProfile),
-    };
-  }
-
-  Future<Map<String, dynamic>> publicProfile(String userId) async {
-    final result = await _request('GET', '/api/v1/profiles/${Uri.encodeComponent(userId)}');
-    final profile = result['profile'];
-    if (profile is! Map) throw const TrocApiException('INVALID_PROFILE_RESPONSE', 502);
-    return Map<String, dynamic>.from(profile);
-  }
-
-  Future<List<dynamic>> publicProfileListings(String userId, {int limit = 20, int offset = 0}) async {
-    final query = Uri(queryParameters: {'limit': '$limit', 'offset': '$offset'}).query;
-    final result = await _request('GET', '/api/v1/profiles/${Uri.encodeComponent(userId)}/listings?$query');
-    final listings = result['listings'];
-    return listings is List ? listings : <dynamic>[];
-  }
-
   Future<List<Map<String, dynamic>>> publicListingPhotos(String listingId) async {
     final result = await _request('GET', '/api/v1/listings/${Uri.encodeComponent(listingId)}/photos/public');
     final photos = result['photos'];
