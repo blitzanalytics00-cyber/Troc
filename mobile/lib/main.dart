@@ -890,7 +890,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Future<void> _publishListing() async {
+  Future<void> _publishListing({bool saveAsDraft = false}) async {
     final formKey = GlobalKey<FormState>();
     final title = TextEditingController();
     final description = TextEditingController();
@@ -904,7 +904,7 @@ class _HomeScreenState extends State<HomeScreen> {
     String mode = 'EXCHANGE';
     bool busy = false;
     await showDialog<void>(context: context, builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
-      title: const Text('Publier une annonce'),
+      title: Text(saveAsDraft ? 'Enregistrer un brouillon' : 'Publier une annonce'),
       content: SizedBox(width: 440, child: Form(key: formKey, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
         DropdownButtonFormField<String>(value: mode, decoration: const InputDecoration(labelText: 'Nature de la proposition'), items: const [DropdownMenuItem(value: 'EXCHANGE', child: Text('Échanger')), DropdownMenuItem(value: 'DONATION', child: Text('Donner gratuitement, sans contrepartie')), DropdownMenuItem(value: 'LOAN_FOR_SERVICE', child: Text('Prêter un bien contre un service')), DropdownMenuItem(value: 'LOAN_FREE', child: Text('Prêter gratuitement, avec restitution'))], onChanged: busy ? null : (v) => setDialogState(() { mode = v ?? 'EXCHANGE'; if (mode == 'LOAN_FREE' || mode == 'LOAN_FOR_SERVICE') type = 'GOODS'; })),
         DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'Type'), items: [const DropdownMenuItem(value: 'GOODS', child: Text('Bien')), if (mode != 'LOAN_FREE' && mode != 'LOAN_FOR_SERVICE') const DropdownMenuItem(value: 'SERVICE', child: Text('Service'))], onChanged: busy || mode == 'LOAN_FREE' || mode == 'LOAN_FOR_SERVICE' ? null : (v) => setDialogState(() => type = v ?? 'GOODS')),
@@ -918,11 +918,25 @@ class _HomeScreenState extends State<HomeScreen> {
         TextFormField(controller: city, decoration: const InputDecoration(labelText: 'Ville'), validator: (v) => (v ?? '').trim().isEmpty ? 'Ville obligatoire' : null),
         TextFormField(controller: estimated, decoration: const InputDecoration(labelText: 'Valeur indicative (MAD, facultatif)'), keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: (v) { if ((v ?? '').trim().isEmpty) return null; return num.tryParse(v!.trim()) == null || num.parse(v.trim()) < 0 ? 'Valeur invalide' : null; }),
       ])))),
-      actions: [TextButton(onPressed: busy ? null : () => Navigator.pop(dialogContext), child: const Text('Annuler')), FilledButton(onPressed: busy ? null : () async {
+      actions: [TextButton(onPressed: busy ? null : () => Navigator.pop(dialogContext), child: const Text('Annuler')), OutlinedButton.icon(onPressed: busy ? null : () async {
         if (!formKey.currentState!.validate()) return;
         setDialogState(() => busy = true);
         try {
-          await widget.api.createListing(listingType: type, listingMode: mode, wantedTitle: mode == 'EXCHANGE' ? wantedTitle.text.trim() : null, wantedDescription: mode == 'EXCHANGE' ? wantedDescription.text.trim() : null, loanServiceDescription: mode == 'LOAN_FOR_SERVICE' ? loanService.text.trim() : null, title: title.text.trim(), description: description.text.trim(), category: category.text.trim(), city: city.text.trim(), estimatedValue: estimated.text.trim().isEmpty ? null : num.parse(estimated.text.trim()));
+          await widget.api.createListing(listingType: type, listingMode: mode, wantedTitle: mode == 'EXCHANGE' ? wantedTitle.text.trim() : null, wantedDescription: mode == 'EXCHANGE' ? wantedDescription.text.trim() : null, loanServiceDescription: mode == 'LOAN_FOR_SERVICE' ? loanService.text.trim() : null, title: title.text.trim(), description: description.text.trim(), category: category.text.trim(), city: city.text.trim(), estimatedValue: estimated.text.trim().isEmpty ? null : num.parse(estimated.text.trim()), status: saveAsDraft ? 'DRAFT' : 'PUBLISHED');
+          if (dialogContext.mounted) Navigator.pop(dialogContext);
+          if (mounted) { setState(() { _myListings = widget.api.myListings(); _listings = widget.api.searchListings(city: _city.text, category: _category.text, listingMode: _listingModeFilter.isEmpty ? null : _listingModeFilter); }); ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text(saveAsDraft ? 'Brouillon enregistré. Vous pourrez le reprendre dans Mes annonces.' : 'Annonce publiée.'))); }
+        } on TrocApiException catch (e) {
+          setDialogState(() => busy = false);
+          if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text('Publication impossible : ${e.message}')));
+        } catch (_) {
+          setDialogState(() => busy = false);
+          if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(const SnackBar(content: Text('Serveur inaccessible.')));
+        }
+      }, icon: const Icon(Icons.save_outlined), label: const Text('Enregistrer brouillon')), FilledButton(onPressed: busy ? null : () async {
+        if (!formKey.currentState!.validate()) return;
+        setDialogState(() => busy = true);
+        try {
+          await widget.api.createListing(listingType: type, listingMode: mode, wantedTitle: mode == 'EXCHANGE' ? wantedTitle.text.trim() : null, wantedDescription: mode == 'EXCHANGE' ? wantedDescription.text.trim() : null, loanServiceDescription: mode == 'LOAN_FOR_SERVICE' ? loanService.text.trim() : null, title: title.text.trim(), description: description.text.trim(), category: category.text.trim(), city: city.text.trim(), estimatedValue: estimated.text.trim().isEmpty ? null : num.parse(estimated.text.trim()), status: 'PUBLISHED');
           if (dialogContext.mounted) Navigator.pop(dialogContext);
           if (mounted) { setState(() { _myListings = widget.api.myListings(); _listings = widget.api.searchListings(city: _city.text, category: _category.text, listingMode: _listingModeFilter.isEmpty ? null : _listingModeFilter); }); ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('Annonce publiée.'))); }
         } on TrocApiException catch (e) {
@@ -984,6 +998,31 @@ class _HomeScreenState extends State<HomeScreen> {
       }, child: Text(busy ? 'Enregistrement…' : 'Enregistrer'))],
     )));
     title.dispose(); description.dispose(); wantedTitle.dispose(); wantedDescription.dispose(); category.dispose(); city.dispose(); estimated.dispose(); loanService.dispose();
+  }
+
+  Future<void> _publishDraft(Map value) async {
+    final id = value['id']?.toString();
+    if (id == null || id.isEmpty) return;
+    final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Publier ce brouillon ?'),
+      content: const Text('L’annonce sera visible par les autres membres et pourra déclencher des alertes correspondant à leurs recherches sauvegardées.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Pas encore')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Publier')),
+      ],
+    ));
+    if (confirmed != true) return;
+    try {
+      await widget.api.updateListingStatus(id, 'PUBLISHED');
+      if (mounted) {
+        setState(() { _myListings = widget.api.myListings(); _listings = widget.api.searchListings(city: _city.text, category: _category.text, listingMode: _listingModeFilter.isEmpty ? null : _listingModeFilter); });
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Brouillon publié.')));
+      }
+    } on TrocApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Publication impossible : ${e.message}')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Serveur inaccessible.')));
+    }
   }
 
   Future<void> _archiveListing(Map value) async {
@@ -1092,7 +1131,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (snapshot.hasError) return const ListTile(leading: Icon(Icons.cloud_off), title: Text('Impossible de charger vos annonces'));
     final items = snapshot.data ?? [];
     if (items.isEmpty) return const ListTile(leading: Icon(Icons.inventory_2_outlined), title: Text('Vous n’avez pas encore publié d’annonce.'));
-    return Column(children: items.map((item) { final value = item is Map ? item : <String, dynamic>{}; final status = value['status']?.toString() ?? 'PUBLISHED'; return Card(child: ListTile(leading: const Icon(Icons.sell_outlined), title: Text(value['title']?.toString() ?? 'Annonce'), subtitle: Text('${value['category'] ?? ''} · ${value['city'] ?? ''} · $status'), onTap: () => _showListing(value), trailing: PopupMenuButton<String>(tooltip: 'Gérer l’annonce', onSelected: (action) { if (action == 'edit') _editListing(value); if (action == 'archive') _archiveListing(value); if (action == 'photos') _manageListingPhotos(value); }, itemBuilder: (_) => [const PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text('Modifier'))), const PopupMenuItem(value: 'photos', child: ListTile(dense: true, leading: Icon(Icons.photo_library_outlined), title: Text('Gérer les photos'))), if (status != 'ARCHIVED') const PopupMenuItem(value: 'archive', child: ListTile(dense: true, leading: Icon(Icons.archive_outlined), title: Text('Archiver')))]))); }).toList());
+    return Column(children: items.map((item) { final value = item is Map ? item : <String, dynamic>{}; final status = value['status']?.toString() ?? 'PUBLISHED'; return Card(child: ListTile(leading: Icon(status == 'DRAFT' ? Icons.edit_note_outlined : Icons.sell_outlined), title: Text(value['title']?.toString() ?? 'Annonce'), subtitle: Text('${value['category'] ?? ''} · ${value['city'] ?? ''} · ${status == 'DRAFT' ? 'BROUILLON' : status}'), onTap: () => _showListing(value), trailing: PopupMenuButton<String>(tooltip: 'Gérer l’annonce', onSelected: (action) { if (action == 'edit') _editListing(value); if (action == 'publish') _publishDraft(value); if (action == 'archive') _archiveListing(value); if (action == 'photos') _manageListingPhotos(value); }, itemBuilder: (_) => [const PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text('Modifier / reprendre'))), if (status == 'DRAFT') const PopupMenuItem(value: 'publish', child: ListTile(dense: true, leading: Icon(Icons.publish_outlined), title: Text('Publier le brouillon'))), const PopupMenuItem(value: 'photos', child: ListTile(dense: true, leading: Icon(Icons.photo_library_outlined), title: Text('Gérer les photos'))), if (status != 'ARCHIVED') const PopupMenuItem(value: 'archive', child: ListTile(dense: true, leading: Icon(Icons.archive_outlined), title: Text('Archiver')))]))); }).toList());
   });
 
   Widget _listingResults() => FutureBuilder<List<dynamic>>(
