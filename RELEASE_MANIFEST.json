@@ -1154,8 +1154,8 @@
     },
     {
       "path": "tests/listing-photo-gallery.test.mjs",
-      "size": 2385,
-      "sha256": "8cff147f319afb681977dd5b15a1592882b51d39d0c90858d1909f84f475d901"
+      "size": 2844,
+      "sha256": "607e12f2a01b9116db99d67c139483fc1fa3450b799efff354f3d56dba0ab00b"
     },
     {
       "path": "tests/listing-photo-policy.test.mjs",
