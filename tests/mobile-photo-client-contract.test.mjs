@@ -38,6 +38,6 @@ test('private photo preview is authenticated and rendered in the mobile gallery'
 
 test('public search cards use the approved cover photo identifier and public photo endpoint', () => {
   assert.match(app, /coverPhotoId/);
-  assert.match(app, /api\\/v1\\/listing-photos/);
-  assert.match(app, /Image\\.network/);
+  assert.match(app, /api\/v1\/listing-photos/);
+  assert.match(app, /Image\.network/);
 });
