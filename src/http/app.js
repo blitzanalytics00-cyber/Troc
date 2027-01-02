@@ -678,6 +678,11 @@ export function createHandler({ repository, authService, photoStorage = null, se
       await photoStorage.remove(removed.storageKey);
       res.writeHead(204, securityHeaders()); return res.end();
     }
+    const publicListingPhotosMatch = url.pathname.match(/^\/api\/v1\/listings\/([^/]+)\/photos\/public$/);
+    if (req.method === 'GET' && publicListingPhotosMatch) {
+      const photos = await repository.listPublicListingPhotos?.(decodeURIComponent(publicListingPhotosMatch[1]));
+      return photos === null || photos === undefined ? send(404, { error: 'LISTING_NOT_FOUND' }) : send(200, { photos });
+    }
     const publicPhotoMatch = url.pathname.match(/^\/api\/v1\/listing-photos\/([^/]+)$/);
     if (req.method === 'GET' && publicPhotoMatch) {
       if (!photoStorage) return send(503, { error: 'PHOTO_STORAGE_UNAVAILABLE' });
