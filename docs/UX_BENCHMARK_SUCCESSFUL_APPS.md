@@ -40,7 +40,7 @@ Cette liste constitue la base de travail validée dans la reprise du 2 janvier 2
 - La marque et les sons sont déjà séparés dans `troc_mark.dart` et `troc_sound.dart`.
 - Le dépôt contient un écran de démonstration distinct `mobile/lib/src/demo_screen.dart`, avec données fictives, recherche accent-insensitive, catégories, quatre destinations de démo et micro-interactions photo.
 - Les favoris persistants et les recherches enregistrées/alertes ont déjà été développés dans les lots précédents ; ne pas les réimplémenter. Vérifier leur intégration réelle avant de retoucher leur présentation.
-- Les brouillons sont dans la PR #11, pas encore fusionnée au moment de la rédaction. Le workflow associé a été contrôlé avec succès le 2 janvier 2027 (tests serveur, intégration PostgreSQL isolée, analyse/tests Flutter, APK de démo et image Docker). La PR doit encore être examinée pour son état de fusion et sa compatibilité avec le `main` actuel.
+- Les brouillons ont été intégrés à `main` par la PR #11 le 2 janvier 2027 (merge commit `fd30037d27f54222c1ca3e907dfbcb9612cc92e9`) après succès des tests serveur, intégration PostgreSQL isolée, analyse/tests Flutter, APK de démo et build du conteneur. Limite connue : les champs obligatoires restent requis avant l'enregistrement.
 - La recherche par photo n'est pas établie comme fonctionnalité disponible : la traiter comme une étude/évolution, pas comme un acquis.
 
 ## Ordre de travail recommandé
