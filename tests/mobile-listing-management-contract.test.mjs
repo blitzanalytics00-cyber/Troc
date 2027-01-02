@@ -12,3 +12,14 @@ test('Flutter mobile client exposes owner listing edit and archive actions throu
   assert.match(app, /Modifier/);
   assert.match(app, /Archiver/);
 });
+
+test('mobile listing composer saves drafts and offers a resume-and-publish path', async () => {
+  const api = await readFile(new URL('../mobile/lib/src/api_client.dart', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../mobile/lib/main.dart', import.meta.url), 'utf8');
+  assert.match(api, /String status = 'PUBLISHED'/);
+  assert.match(api, /'status': status/);
+  assert.match(app, /Enregistrer brouillon/);
+  assert.match(app, /Future<void> _publishDraft\(Map value\)/);
+  assert.match(app, /Publier le brouillon/);
+  assert.match(app, /Brouillon publié\./);
+});

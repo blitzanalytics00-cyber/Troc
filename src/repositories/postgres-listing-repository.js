@@ -132,9 +132,9 @@ export function createPostgresListingRepository(pool) {
       if (!validation.valid) throw new Error(validation.code);
       const result = await pool.query(
         `INSERT INTO listings(owner_user_id, listing_type, listing_mode, loan_service_description, title, description, wanted_title, wanted_description, category, city, estimated_value, currency, status)
-         SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'MAD','PUBLISHED' FROM users u WHERE u.id=$1 AND u.account_status='ACTIVE'
+         SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'MAD',$12 FROM users u WHERE u.id=$1 AND u.account_status='ACTIVE'
          RETURNING id, owner_user_id, listing_type, listing_mode, loan_service_description, title, description, wanted_title, wanted_description, category, city, estimated_value, currency, status, created_at, updated_at`,
-        [ownerUserId, input.listingType, input.listingMode ?? 'EXCHANGE', input.loanServiceDescription?.trim() || null, input.title.trim(), input.description.trim(), input.wantedTitle?.trim() || null, input.wantedDescription?.trim() || null, input.category.trim(), input.city.trim(), input.estimatedValue ?? null]
+        [ownerUserId, input.listingType, input.listingMode ?? 'EXCHANGE', input.loanServiceDescription?.trim() || null, input.title.trim(), input.description.trim(), input.wantedTitle?.trim() || null, input.wantedDescription?.trim() || null, input.category.trim(), input.city.trim(), input.estimatedValue ?? null, input.status ?? 'PUBLISHED']
       );
       if (!result.rows[0]) throw new Error('ACCOUNT_NOT_ACTIVE');
       return mapListing(result.rows[0]);

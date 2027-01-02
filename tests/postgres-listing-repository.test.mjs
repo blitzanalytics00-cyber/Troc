@@ -8,6 +8,14 @@ test('crée une annonce avec paramètres SQL et valeur MAD', async () => {
  const repo=createPostgresListingRepository(p); const item=await repo.createListing('u1',{listingType:'GOODS',title:'Vélo',description:'Vélo bien entretenu et disponible.',category:'Sport',city:'Rabat',wantedTitle:'Ordinateur',wantedDescription:'Portable en bon état'});
  assert.equal(item.id,'l1'); assert.equal(item.wantedTitle,'Ordinateur'); assert.equal(item.wantedDescription,'Portable en bon état'); assert.equal(p.calls.length,1); assert.match(p.calls[0].sql,/\$1/); assert.equal(p.calls[0].params[0],'u1');
 });
+test('persists a listing as a private draft when requested', async () => {
+ const p=poolWith((sql,params)=>({rows:[{id:'draft-1',owner_user_id:params[0],listing_type:params[1],listing_mode:params[2],title:params[4],description:params[5],category:params[8],city:params[9],currency:'MAD',status:params[11]}]}));
+ const listing=await createPostgresListingRepository(p).createListing('u1',{listingType:'GOODS',title:'Vélo urbain',description:'Description suffisamment longue.',category:'Sport',city:'Casablanca',status:'DRAFT'});
+ assert.equal(listing.status,'DRAFT');
+ assert.equal(p.calls[0].params[11],'DRAFT');
+ assert.match(p.calls[0].sql,/\$12/);
+});
+
 test('borne la pagination à 50 résultats', async () => { const p=poolWith(()=>({rows:[]})); await createPostgresListingRepository(p).searchListings({limit:500,offset:-3}); assert.equal(p.calls[0].params[4],50); assert.equal(p.calls[0].params[5],0); });
 test('public search uses case-insensitive partial city and category matching', async () => {
  const p=poolWith(()=>({rows:[]})); await createPostgresListingRepository(p).searchListings({city:'casa',category:'sport'});

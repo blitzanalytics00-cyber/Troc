@@ -7,6 +7,7 @@ export function validateListingInput(input) {
   const { listingType, title, description, category, city, estimatedValue } = input;
   const listingMode = input.listingMode ?? 'EXCHANGE';
   const loanServiceDescription = input.loanServiceDescription;
+  if (input.status !== undefined && !STATUSES.has(input.status)) return { valid: false, code: 'INVALID_STATUS' };
   if (!TYPES.has(listingType)) return { valid: false, code: 'INVALID_LISTING_TYPE' };
   if (!MODES.has(listingMode)) return { valid: false, code: 'INVALID_LISTING_MODE' };
   if (typeof title !== 'string' || title.trim().length < 3 || title.trim().length > 140) return { valid: false, code: 'INVALID_TITLE' };
