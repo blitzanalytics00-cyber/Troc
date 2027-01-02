@@ -183,9 +183,9 @@ export function createMemoryRepository(seed = {}) {
       if (!(await this.isUserActive(ownerUserId))) throw new Error('ACCOUNT_NOT_ACTIVE');
       const check = validateListingInput(input); if (!check.valid) throw new Error(check.code);
       const id = `lst_${listings.size + 1}`;
-      const item = { id, ownerUserId, listingType: input.listingType, listingMode: input.listingMode ?? 'EXCHANGE', loanServiceDescription: input.loanServiceDescription?.trim() || null, title: input.title.trim(), description: input.description.trim(), category: input.category.trim(), city: input.city.trim(), estimatedValue: input.estimatedValue ?? null, currency: 'MAD', status: 'PUBLISHED', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      const item = { id, ownerUserId, listingType: input.listingType, listingMode: input.listingMode ?? 'EXCHANGE', loanServiceDescription: input.loanServiceDescription?.trim() || null, title: input.title.trim(), description: input.description.trim(), category: input.category.trim(), city: input.city.trim(), estimatedValue: input.estimatedValue ?? null, currency: 'MAD', status: input.status ?? 'PUBLISHED', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
       listings.set(id, item);
-      enqueueMemorySavedSearchAlerts(item);
+      if (item.status === 'PUBLISHED') enqueueMemorySavedSearchAlerts(item);
       return structuredClone(item);
     },
     async searchListings(filters = {}) {
